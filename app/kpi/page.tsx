@@ -3,6 +3,7 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
+import CustomerSalesExport from "./CustomerSalesExport";
 
 type KPIOrder = {
   order_id: string;
@@ -760,6 +761,7 @@ export default function KPIPage() {
               นับเฉพาะออร์เดอร์ completed ที่ออกบิลในวันที่เลือก · งานค้างชำระ/รอจัดส่งไม่นับ · กลุ่ม /x นับเป็นบิลเดียวเมื่อทุกส่วนเสร็จสมบูรณ์
               · GP% ใช้ต้นทุนที่บันทึก ณ วันออกบิลสำหรับบิลใหม่ · บิลเก่าที่ไม่มีต้นทุนย้อนหลังแสดงเป็นประมาณการ
             </p>
+            <CustomerSalesExport />
           </section>
 
           <p className="px-1 text-[11px] leading-4 text-[#718D84]">
