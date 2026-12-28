@@ -1384,7 +1384,7 @@ export default function CatalogPage() {
 
             price === null ||
 
-            price < 0 || (priceBook && price === 0)
+            price < 0
 
           ) {
 
@@ -1420,6 +1420,12 @@ export default function CatalogPage() {
                 rowNumber, sku,
                 reason: "ต้นทุน (Cost) คำนวณไม่ได้: GP ต้องเป็นเปอร์เซ็นต์ไม่เกิน 100% (ค่าติดลบได้), ว่าง หรือ N/A",
               });
+              return;
+            }
+            // A zero selling price has no defined GP. Permit blank/N/A GP
+            // for round-trip exports, but never derive a zero cost from 0 × (1 − GP).
+            if (price === 0 && gp.kind === "value") {
+              invalidRows.push({ rowNumber, sku, reason: "ต้นทุน (Cost) คำนวณไม่ได้เมื่อ Price เป็น 0 — กรุณาเว้น GP ว่างหรือใส่ N/A" });
               return;
             }
             parsedCost = gp.kind === "value" ? calculatePriceBookCost(price, gp.margin)
@@ -1664,7 +1670,7 @@ export default function CatalogPage() {
           `SKU ซ้ำ: ${masterPreview.duplicateCount.toLocaleString()}\n\n` +
 
           (masterPreview.costSource === "gp"
-            ? `ต้นทุนคำนวณจาก Price × (1 − GP) โปรดตรวจสอบฐาน VAT และ Price Zone\n` +
+            ? `ต้นทุนคำนวณจาก Price × (1 − GP) โดยไม่ปรับ VAT (Price Zone BKK1)\n` +
               `GP ว่าง (คงต้นทุนเดิม): ${masterPreview.blankCostCount.toLocaleString()}\n` +
               `ต้นทุนสูงกว่าราคา: ${masterPreview.abovePriceCount.toLocaleString()} / ต้นทุนเป็น 0: ${masterPreview.zeroCostCount.toLocaleString()}\n\n`
             : "") +
@@ -4132,7 +4138,7 @@ export default function CatalogPage() {
                 <p className="mt-3 text-xs text-gray-600 leading-5">
                   รองรับ Sheet “Export” และหัวคอลัมน์ใน 10 แถวแรก คำนวณ Cost = Price × (1 − GP) โดยใช้ค่าเปอร์เซ็นต์จริงใน Excel แล้วปัดเป็น 2 ตำแหน่ง
                   GP ติดลบได้ แต่ห้ามเกิน 100% ช่องว่างจะคงต้นทุนเดิมไว้ และ N/A จะล้างต้นทุนเดิม
-                  กรุณาเลือก Price Zone เดียวต่อไฟล์
+                  Price Zone BKK1 เท่านั้น ไม่ปรับ VAT หาก Price เป็น 0 ต้องเว้น GP ว่างหรือใส่ N/A
                 </p>
                 <p className="mt-3 text-xs text-gray-500 leading-5">
                   รองรับรูปแบบเดิม Sheet “Master Price”: SKU, Product, Unit, Normal Price, Cost (ไม่บังคับ)
@@ -4485,7 +4491,7 @@ export default function CatalogPage() {
                   {masterPreview.costColumnFound ? (
                     <>
                       {masterPreview.costSource === "gp" && (
-                        <p className="mt-3 text-xs text-gray-600">ต้นทุนที่แสดงคำนวณจาก Price × (1 − GP) ก่อนยืนยัน โปรดตรวจสอบว่า Price และ GP ใช้ฐาน VAT เดียวกัน</p>
+                        <p className="mt-3 text-xs text-gray-600">ต้นทุนที่แสดงคำนวณจาก Price × (1 − GP) โดยไม่ปรับ VAT</p>
                       )}
                       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
                         <div className="rounded-xl border bg-white p-3">
