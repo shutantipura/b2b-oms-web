@@ -930,7 +930,7 @@ export default function SpecialPriceImportSection() {
               event.target.value =
                 "";
             }}
-            className="block w-full text-sm"
+            className="catalog-excel-file block w-full min-w-0 rounded-xl border bg-white p-2 text-sm mt-2"
           />
 
         </label>

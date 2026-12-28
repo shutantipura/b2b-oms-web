@@ -294,7 +294,7 @@ export default function CatalogExportButton({
           type="button"
           onClick={() => void download()}
           disabled={disabled || exporting}
-          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#007F80] px-4 py-2.5 text-sm font-extrabold text-white transition hover:bg-[#006B6D] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#008D8C] disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-[#BFDCD9] bg-[#E4F3F1] px-4 py-2.5 text-sm font-extrabold text-[#006769] transition hover:bg-[#D3EBE8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#008D8C] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <span aria-hidden="true">↓</span>
           {exporting ? "กำลังส่งออก..." : "ดาวน์โหลด Excel ล่าสุด"}

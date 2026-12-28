@@ -533,3 +533,33 @@ body {
     font-size: clamp(16px, 5vw, 20px);
   }
 }
+
+
+/* Catalog imports: emphasize the native Choose File button without changing
+   file handling, filenames, keyboard navigation, or other file inputs. */
+.oms-workspace .catalog-excel-file {
+  cursor: pointer;
+}
+.oms-workspace .catalog-excel-file::file-selector-button {
+  min-height: 44px;
+  margin-inline-end: 0.75rem;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background-color: var(--oms-teal, #00BCB4);
+  color: #123E3D;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+.oms-workspace .catalog-excel-file:not(:disabled):hover::file-selector-button {
+  background-color: #00AFA8;
+}
+.oms-workspace .catalog-excel-file:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.oms-workspace .catalog-excel-file:disabled::file-selector-button {
+  cursor: not-allowed;
+}

@@ -710,7 +710,7 @@ export default function PictureImportSection() {
                   .files?.[0]
               )
             }
-            className="block w-full border rounded-xl px-4 py-4 mt-2 bg-white"
+            className="catalog-excel-file block w-full min-w-0 rounded-xl border bg-white p-2 text-sm mt-2"
           />
 
         </label>
