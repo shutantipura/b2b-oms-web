@@ -37,12 +37,12 @@ const EXPORT_SETTINGS: Record<SnapshotDataset, {
 }> = {
   master: {
     filePrefix: "master_prices_live",
-    sheetName: "Master Price",
-    headers: ["SKU", "Product", "Unit", "Normal Price", "Cost"],
-    columnWidths: [17, 56, 22, 18, 17],
+    sheetName: "Export",
+    headers: ["Product", "Product Name", "Um", "CN Exp.", "VAT", "Floor Price", "Price", "CN Est.", "GP", "Promo"],
+    columnWidths: [17, 56, 14, 14, 12, 14, 18, 14, 16, 14],
     skuColumn: 0,
-    numberColumns: [3, 4],
-    description: "สินค้าที่ใช้งานทั้งหมด รวมราคาปกติและต้นทุนล่าสุด (N/A เมื่อไม่มีต้นทุน)",
+    numberColumns: [6],
+    description: "สินค้าที่ใช้งานทั้งหมด รูปแบบ Price Book (BKK1) พร้อม GP ที่คำนวณจากราคาปกติและต้นทุนล่าสุด โดยไม่ปรับ VAT",
   },
   visible: {
     filePrefix: "visible_products_live",
@@ -96,14 +96,27 @@ function requiredNumber(value: unknown, label: string): number {
 function toExcelRow(dataset: SnapshotDataset, row: ExportRecord): (string | number)[] {
   const sku = requiredText(row.sku, "SKU");
   if (dataset === "master") {
+    const price = requiredNumber(row.normal_price, "Price (" + sku + ")");
     const cost = row.cost === null || row.cost === undefined
-      ? "N/A" : requiredNumber(row.cost, "Cost (" + sku + ")");
+      ? null : requiredNumber(row.cost, "Cost (" + sku + ")");
+    // A missing cost remains explicitly unavailable. A known cost at zero
+    // selling price has no defined GP; a blank GP preserves that existing cost.
+    // Keep Excel's full fractional percentage value; format it separately.
+    const gp = cost === null ? "N/A" : price === 0 ? "" : 1 - cost / price;
+    if (typeof gp === "number" && !Number.isFinite(gp)) {
+      throw new Error("คำนวณ GP ไม่ได้สำหรับ SKU " + sku);
+    }
     return [
       sku,
-      requiredText(row.product, "Product (" + sku + ")"),
-      requiredText(row.unit, "Unit (" + sku + ")"),
-      requiredNumber(row.normal_price, "Normal Price (" + sku + ")"),
-      cost,
+      requiredText(row.product, "Product Name (" + sku + ")"),
+      requiredText(row.unit, "Um (" + sku + ")"),
+      "", // CN Exp. — not stored in OMS
+      "", // VAT — no VAT adjustment or stored rate
+      "", // Floor Price — not stored in OMS
+      price,
+      "", // CN Est. — not stored in OMS
+      gp,
+      "", // Promo — not stored in OMS
     ];
   }
   if (dataset === "visible") {
@@ -211,16 +224,22 @@ export default function CatalogExportButton({
       });
 
       const XLSX = await import("xlsx");
-      const sheet = XLSX.utils.aoa_to_sheet([settings.headers, ...rows]);
+      // Match the uploaded BKK1 Price Book's two metadata rows and row-3 header.
+      const preamble = dataset === "master" ? [
+        ["Price Zone", "", "", "", "", "", "BKK1", "BKK1", "BKK1", "BKK1"],
+        [".", "", "", "", "", "", "BKK1T1", "BKK1T1", "BKK1T1", "BKK1T1"],
+      ] : [];
+      const headerRow = preamble.length;
+      const sheet = XLSX.utils.aoa_to_sheet([...preamble, settings.headers, ...rows]);
       sheet["!cols"] = settings.columnWidths.map((wch) => ({ wch }));
       sheet["!autofilter"] = {
-        ref: XLSX.utils.encode_range({ s: { c: 0, r: 0 }, e: {
-          c: settings.headers.length - 1, r: rows.length,
+        ref: XLSX.utils.encode_range({ s: { c: 0, r: headerRow }, e: {
+          c: settings.headers.length - 1, r: headerRow + rows.length,
         } }),
       };
 
       // SKU and customer codes are identifiers; Excel must retain leading zeroes.
-      for (let r = 1; r <= rows.length; r++) {
+      for (let r = headerRow + 1; r <= headerRow + rows.length; r++) {
         const skuCell = sheet[XLSX.utils.encode_cell({ c: settings.skuColumn, r })];
         if (skuCell) {
           skuCell.t = "s";
@@ -232,6 +251,10 @@ export default function CatalogExportButton({
             customerCell.t = "s";
             customerCell.z = "@";
           }
+        }
+        if (dataset === "master") {
+          const gpCell = sheet[XLSX.utils.encode_cell({ c: 8, r })];
+          if (gpCell && gpCell.t === "n") gpCell.z = "0.00%;-0.00%;0.00%";
         }
         for (const c of settings.numberColumns) {
           const cell = sheet[XLSX.utils.encode_cell({ c, r })];
