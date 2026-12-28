@@ -67,7 +67,15 @@ function normalizeHeader(
     );
 }
 
-export default function PictureImportSection() {
+export default function PictureImportSection({
+  onReset, resetting, resetMessage, resetSuccess,
+}: {
+  onReset: () => void;
+  resetting: boolean;
+  resetMessage: string;
+  resetSuccess: string;
+}) {
+  const [exporting, setExporting] = useState(false);
   const [
     fileName,
     setFileName,
@@ -630,48 +638,40 @@ export default function PictureImportSection() {
   }
 
   return (
-    <section id="catalog-pictures" className="scroll-mt-5 overflow-hidden rounded-2xl border border-[#D8E7E7] bg-white shadow-sm">
-
-      <div className="border-b border-[#DFEEEE] bg-[#F4FBFB] p-4 sm:p-5">
-
-        <div className="flex items-start gap-4">
-
-          <div className="w-9 h-9 rounded-lg bg-[#007F80] text-white flex items-center justify-center font-extrabold shrink-0">
-            4
+    <section id="catalog-pictures" className="catalog-section">
+          <div className="catalog-section-heading">
+            <div className="min-w-0">
+              <h2 className="text-base font-extrabold text-[#273C45]">Product Pictures</h2>
+              <p className="text-xs text-[#647782]">URL รูปสินค้าปัจจุบัน</p>
+            </div>
           </div>
-
-          <div>
-
-            <h2 className="text-lg font-bold text-[#273C45]">
-              Product Pictures
-            </h2>
-
-            <p className="text-sm text-gray-500 mt-1">
-              ดูแล URL รูปสินค้าปัจจุบันและเพิ่มรูปใหม่ด้วย Excel
-            </p>
-
-          </div>
-
-        </div>
-
-      </div>
-
-      <div className="p-4 sm:p-5">
-
-        <div className="mb-6">
-          <CatalogExportButton dataset="pictures" disabled={reading || importing} />
-        </div>
-
-        <div className="mb-3 flex items-center justify-between gap-3">
-          <h3 className="text-sm font-extrabold text-[#007F80]">ขั้นตอน 2 · อัปโหลดไฟล์รูปภาพที่แก้ไข</h3>
-          <span className="text-xs text-[#718891]">ตรวจตัวอย่างก่อนยืนยัน</span>
-        </div>
-
-        <details className="mb-3 rounded-xl border border-[#E3EEEE] bg-[#F8FBFB]">
-          <summary className="cursor-pointer rounded-xl px-4 py-3 text-sm font-bold text-[#007F80] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00A6A6]">
+          <div className="catalog-section-body">
+            <div className="catalog-excel-actions" role="group" aria-label="จัดการ Excel Product Pictures">
+              <CatalogExportButton dataset="pictures" disabled={reading || importing || resetting} onExportingChange={setExporting} />
+              <label className="catalog-file-control">
+                <span className="sr-only">เลือกไฟล์ Picture Catalog</span>
+                <input
+                  type="file"
+                  accept=".xlsx,.xls,.csv"
+                  disabled={exporting || reading || importing || resetting}
+                  onChange={(event) => handleFile(event.target.files?.[0])}
+                  className="catalog-excel-file block w-full min-w-0 rounded-lg border bg-white text-sm"
+                />
+              </label>
+              <button type="button" onClick={importPictures} disabled={exporting || reading || importing || resetting || !preview || pictureRows.length === 0}
+                className="catalog-import-action" aria-label="ยืนยันการนำเข้ารูปสินค้า">
+                {importing ? "กำลังนำเข้า..." : "ยืนยันการนำเข้า"}
+              </button>
+              <button type="button" onClick={onReset} disabled={exporting || reading || importing || resetting}
+                className="catalog-reset-action" aria-label="รีเซ็ตรูปสินค้าทั้งหมด" title="รีเซ็ตรูปสินค้าทั้งหมด">
+                {resetting ? "กำลังรีเซ็ต..." : "รีเซ็ตทั้งหมด"}
+              </button>
+            </div>
+            <details className="catalog-inline-details">
+          <summary className="catalog-detail-summary">
             วิธีอัปโหลดและรูปแบบไฟล์
           </summary>
-          <div className="px-4 pb-4 text-sm">
+          <div className="px-3 pb-3 text-sm">
             <div className="grid grid-cols-2 gap-2 mt-3 text-gray-600">
 
             <span>
@@ -689,35 +689,12 @@ export default function PictureImportSection() {
           </p>
           </div>
         </details>
-
-        <label className="block mt-6">
-
-          <span className="text-sm font-semibold">
-            เลือก Picture Catalog
-          </span>
-
-          <input
-            type="file"
-            accept=".xlsx,.xls,.csv"
-            disabled={
-              reading ||
-              importing
-            }
-            onChange={(event) =>
-              handleFile(
-                event
-                  .target
-                  .files?.[0]
-              )
-            }
-            className="catalog-excel-file block w-full min-w-0 rounded-xl border bg-white p-2 text-sm mt-2"
-          />
-
-        </label>
+            {resetMessage && <p role="alert" className="mt-2 rounded-lg border border-red-200 bg-red-50 p-2 text-sm text-red-700">{resetMessage}</p>}
+            {resetSuccess && <p role="status" className="mt-2 rounded-lg border border-green-200 bg-green-50 p-2 text-sm text-green-700">{resetSuccess}</p>}
 
         {reading && (
 
-          <div className="mt-5 bg-gray-50 rounded-xl p-4">
+          <div className="mt-3 bg-gray-50 rounded-xl p-3">
             กำลังอ่าน Picture Catalog...
           </div>
 
@@ -725,7 +702,7 @@ export default function PictureImportSection() {
 
         {message && (
 
-          <div className="mt-5 bg-red-50 border border-red-200 text-red-700 rounded-xl p-4">
+          <div className="mt-3 bg-red-50 border border-red-200 text-red-700 rounded-xl p-3">
             {
               message
             }
@@ -735,7 +712,7 @@ export default function PictureImportSection() {
 
         {successMessage && (
 
-          <div className="mt-5 bg-green-50 border border-green-200 text-green-700 rounded-xl p-4 font-semibold">
+          <div className="mt-3 bg-green-50 border border-green-200 text-green-700 rounded-xl p-3 font-semibold">
             {
               successMessage
             }
@@ -745,11 +722,11 @@ export default function PictureImportSection() {
 
         {preview && (
 
-          <div className="mt-6">
+          <div className="mt-3">
 
             <div className="border rounded-2xl overflow-hidden">
 
-              <div className="p-5 border-b">
+              <div className="p-3 border-b">
 
                 <p className="font-bold">
                   {
@@ -768,7 +745,7 @@ export default function PictureImportSection() {
 
               <div className="grid grid-cols-2 md:grid-cols-5">
 
-                <div className="p-4 border-r border-b md:border-b-0">
+                <div className="p-3 border-r border-b md:border-b-0">
 
                   <p className="text-xs text-gray-500">
                     แถวทั้งหมด
@@ -782,7 +759,7 @@ export default function PictureImportSection() {
 
                 </div>
 
-                <div className="p-4 border-b md:border-r md:border-b-0">
+                <div className="p-3 border-b md:border-r md:border-b-0">
 
                   <p className="text-xs text-gray-500">
                     พร้อมนำเข้า
@@ -796,7 +773,7 @@ export default function PictureImportSection() {
 
                 </div>
 
-                <div className="p-4 border-r">
+                <div className="p-3 border-r">
 
                   <p className="text-xs text-gray-500">
                     SKU ไม่ซ้ำ
@@ -810,7 +787,7 @@ export default function PictureImportSection() {
 
                 </div>
 
-                <div className="p-4 border-r">
+                <div className="p-3 border-r">
 
                   <p className="text-xs text-gray-500">
                     SKU ซ้ำ
@@ -824,7 +801,7 @@ export default function PictureImportSection() {
 
                 </div>
 
-                <div className="p-4">
+                <div className="p-3">
 
                   <p className="text-xs text-gray-500">
                     ข้อมูลไม่ถูกต้อง
@@ -842,7 +819,7 @@ export default function PictureImportSection() {
 
             </div>
 
-            <div className="mt-5">
+            <div className="mt-3">
 
               <p className="font-semibold">
                 ตัวอย่างข้อมูล
@@ -913,7 +890,7 @@ export default function PictureImportSection() {
 
             {importing && (
 
-              <div className="mt-6">
+              <div className="mt-3">
 
                 <div className="flex justify-between text-sm">
 
@@ -957,22 +934,7 @@ export default function PictureImportSection() {
 
             )}
 
-            <button
-              type="button"
-              onClick={
-                importPictures
-              }
-              disabled={
-                importing ||
-                pictureRows.length ===
-                  0
-              }
-              className="w-full bg-[#007F80] text-white rounded-xl px-5 py-4 transition hover:bg-[#008F8C] font-semibold mt-6 disabled:opacity-40"
-            >
-              {importing
-                ? "กำลังนำเข้า..."
-                : "ยืนยันการนำเข้ารูปสินค้า"}
-            </button>
+
 
           </div>
 

@@ -194,20 +194,8 @@ export default function ManualMasterPriceEditor({
 
 
   return (
-    <div className="mb-6 rounded-2xl border border-[#BFDCD3] bg-[#F7FBF9] p-4 sm:p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h3 className="text-lg font-extrabold text-[#17453F]">ปรับราคา / ต้นทุนราย SKU</h3>
-          <p className="mt-1 text-xs text-[#648278]">
-            ค้นหาด้วย SKU หรือชื่อสินค้า เพื่อปรับราคาและต้นทุนราย SKU
-          </p>
-        </div>
-        <span className="rounded-full bg-[#DDEFE7] px-3 py-1 text-xs font-semibold text-[#28604E]">
-          Manager เท่านั้น
-        </span>
-      </div>
-
-      <label htmlFor="manual-master-search" className="mt-4 block text-sm font-semibold text-[#285247]">
+    <div className="rounded-lg border border-[#BFDCD3] bg-[#F7FBF9] p-3">
+      <label htmlFor="manual-master-search" className="block text-xs font-semibold text-[#285247]">
         ค้นหา SKU หรือชื่อสินค้า
       </label>
       <input
@@ -220,7 +208,7 @@ export default function ManualMasterPriceEditor({
         }}
         placeholder="เช่น 000000035, 35 หรือชื่อสินค้า"
         disabled={disabled || saving}
-        className="mt-2 w-full rounded-xl border border-[#BBD9D2] bg-white px-4 py-3 text-sm outline-none focus:border-[#02B0AF] focus:ring-2 focus:ring-[#02B0AF]/20 disabled:opacity-60"
+        className="mt-1.5 w-full rounded-lg border border-[#BBD9D2] bg-white px-3 py-2 text-sm outline-none focus:border-[#02B0AF] focus:ring-2 focus:ring-[#02B0AF]/20 disabled:opacity-60"
       />
       <p className="mt-1 text-xs text-[#6F867D]">
         ค้นหาอย่างน้อย 2 ตัวอักษร · รวมสินค้าที่ไม่ได้แสดงให้ลูกค้า · แสดงสูงสุด 20 รายการ

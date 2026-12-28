@@ -128,6 +128,7 @@ function findHeaderIndex(
 }
 
 export default function SpecialPriceImportSection() {
+  const [exporting, setExporting] = useState(false);
   const [
     fileName,
     setFileName,
@@ -827,50 +828,41 @@ export default function SpecialPriceImportSection() {
   }
 
   return (
-    <section id="catalog-special" className="scroll-mt-5 overflow-hidden rounded-2xl border border-[#D8E7E7] bg-white shadow-sm">
-
-      <div className="border-b border-[#DFEEEE] bg-[#F4FBFB] p-4 sm:p-5">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 items-start gap-4">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#007F80] font-bold text-white">
-              2
-            </div>
+    <section id="catalog-special" className="catalog-section">
+          <div className="catalog-section-heading">
             <div className="min-w-0">
-              <h2 className="text-lg font-bold text-[#273C45]">
-                Special Prices
-              </h2>
-              <p className="mt-1 text-sm text-gray-500">
-                จัดการราคาตกลงเฉพาะลูกค้า พร้อมส่งออกและนำเข้าราคาเดิมได้อย่างปลอดภัย
-              </p>
+              <h2 className="text-base font-extrabold text-[#273C45]">Special Prices</h2>
+              <p className="text-xs text-[#647782]">ราคาตกลงเฉพาะลูกค้า</p>
             </div>
+            <Link href="/customers/favourites" className="catalog-section-link">จัดการราคาพิเศษรายลูกค้า ↗</Link>
           </div>
-          <Link
-            href="/customers/favourites"
-            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-[#91D6CE] bg-[#E7F8F5] px-4 py-2.5 text-sm font-extrabold text-[#007D79] transition hover:bg-[#D8F3EE]"
-          >
-            <span aria-hidden="true">★</span>
-            จัดการสินค้าซื้อประจำ / ราคาพิเศษ
-            <span aria-hidden="true">↗</span>
-          </Link>
-        </div>
-      </div>
-
-      <div className="p-4 sm:p-5">
-
-        <div className="mb-6">
-          <CatalogExportButton dataset="special" disabled={reading || importing || resetting} />
-        </div>
-
-        <div className="mb-3 flex items-center justify-between gap-3">
-          <h3 className="text-sm font-extrabold text-[#007F80]">ขั้นตอน 2 · อัปโหลดไฟล์ราคาพิเศษที่แก้ไข</h3>
-          <span className="text-xs text-[#718891]">เพิ่มหรืออัปเดตเท่านั้น</span>
-        </div>
-
-        <details className="mb-3 rounded-xl border border-[#E3EEEE] bg-[#F8FBFB]">
-          <summary className="cursor-pointer rounded-xl px-4 py-3 text-sm font-bold text-[#007F80] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00A6A6]">
+          <div className="catalog-section-body">
+            <div className="catalog-excel-actions" role="group" aria-label="จัดการ Excel Special Prices">
+              <CatalogExportButton dataset="special" disabled={reading || importing || resetting} onExportingChange={setExporting} />
+              <label className="catalog-file-control">
+                <span className="sr-only">เลือกไฟล์ราคาพิเศษ</span>
+                <input
+                  type="file"
+                  accept=".xlsx,.xls,.csv"
+                  disabled={exporting || reading || importing || resetting}
+                  onChange={(event) => { handleFile(event.target.files?.[0]); event.target.value = ""; }}
+                  className="catalog-excel-file block w-full min-w-0 rounded-lg border bg-white text-sm"
+                />
+              </label>
+              <button type="button" onClick={importPrices} disabled={exporting || reading || importing || resetting || rows.length === 0}
+                className="catalog-import-action" aria-label="ยืนยันการนำเข้าราคาพิเศษ">
+                {importing ? "กำลังนำเข้า..." : "ยืนยันการนำเข้า"}
+              </button>
+              <button type="button" onClick={resetAllSpecialPrices} disabled={exporting || reading || importing || resetting}
+                className="catalog-reset-action" aria-label="รีเซ็ตราคาพิเศษทั้งหมด" title="รีเซ็ตราคาพิเศษทั้งหมด">
+                {resetting ? "กำลังรีเซ็ต..." : "รีเซ็ตทั้งหมด"}
+              </button>
+            </div>
+            <details className="catalog-inline-details">
+          <summary className="catalog-detail-summary">
             วิธีอัปโหลดและรูปแบบไฟล์
           </summary>
-          <div className="px-4 pb-4 text-sm">
+          <div className="px-3 pb-3 text-sm">
             <p className="text-sm text-gray-500 mt-2">
             ต้องมี 3 คอลัมน์:{" "}
             <span className="font-medium text-gray-700">
@@ -901,54 +893,16 @@ export default function SpecialPriceImportSection() {
           </div>
         </details>
 
-        <label className="block mt-6">
-
-          <span className="block text-sm font-semibold mb-2">
-            เลือกไฟล์ราคาพิเศษ
-          </span>
-
-          <input
-            type="file"
-            accept=".xlsx,.xls,.csv"
-            disabled={
-              reading ||
-              importing ||
-              resetting
-            }
-            onChange={(
-              event
-            ) => {
-              const file =
-                event
-                  .target
-                  .files?.[0];
-
-              handleFile(
-                file
-              );
-
-              event.target.value =
-                "";
-            }}
-            className="catalog-excel-file block w-full min-w-0 rounded-xl border bg-white p-2 text-sm mt-2"
-          />
-
-        </label>
-
-        <p className="text-xs text-gray-500 mt-2">
-          รองรับ .xlsx, .xls และ .csv
-        </p>
-
         {reading && (
 
-          <div className="mt-5 bg-gray-50 border rounded-xl p-4">
+          <div className="mt-3 bg-gray-50 border rounded-xl p-3">
             กำลังอ่านไฟล์...
           </div>
 
         )}
 
         {fileName && (
-          <div className="mt-6 border-t pt-6">
+          <div className="mt-3 border-t pt-6">
 
             <p className="text-sm text-gray-500">
               ไฟล์ที่เลือก
@@ -973,11 +927,11 @@ export default function SpecialPriceImportSection() {
         {rows.length >
           0 && (
 
-          <div className="mt-6 border rounded-2xl overflow-hidden">
+          <div className="mt-3 border rounded-2xl overflow-hidden">
 
             <div className="grid grid-cols-2 md:grid-cols-4">
 
-              <div className="p-4 border-r border-b md:border-b-0">
+              <div className="p-3 border-r border-b md:border-b-0">
 
                 <p className="text-xs text-gray-500">
                   แถวใน Sheet
@@ -991,7 +945,7 @@ export default function SpecialPriceImportSection() {
 
               </div>
 
-              <div className="p-4 border-b md:border-r md:border-b-0">
+              <div className="p-3 border-b md:border-r md:border-b-0">
 
                 <p className="text-xs text-gray-500">
                   พร้อมนำเข้า
@@ -1005,7 +959,7 @@ export default function SpecialPriceImportSection() {
 
               </div>
 
-              <div className="p-4 border-r">
+              <div className="p-3 border-r">
 
                 <p className="text-xs text-gray-500">
                   ข้อมูลไม่ถูกต้อง
@@ -1019,7 +973,7 @@ export default function SpecialPriceImportSection() {
 
               </div>
 
-              <div className="p-4">
+              <div className="p-3">
 
                 <p className="text-xs text-gray-500">
                   รายการซ้ำ
@@ -1035,7 +989,7 @@ export default function SpecialPriceImportSection() {
 
             </div>
 
-            <div className="border-t p-5">
+            <div className="border-t p-3">
 
               <p className="font-bold">
                 ตัวอย่างข้อมูล
@@ -1148,7 +1102,7 @@ export default function SpecialPriceImportSection() {
         {invalidRows.length >
           0 && (
 
-          <div className="mt-5 bg-red-50 border border-red-200 rounded-xl p-4">
+          <div className="mt-3 bg-red-50 border border-red-200 rounded-xl p-3">
 
             <p className="font-bold text-red-700">
               แถวที่ไม่สามารถนำเข้าได้
@@ -1202,7 +1156,7 @@ export default function SpecialPriceImportSection() {
 
         {importing && (
 
-          <div className="mt-6">
+          <div className="mt-3">
 
             <div className="flex justify-between text-sm">
 
@@ -1248,7 +1202,7 @@ export default function SpecialPriceImportSection() {
 
         {message && (
 
-          <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 mt-5">
+          <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 mt-3">
             {
               message
             }
@@ -1258,79 +1212,13 @@ export default function SpecialPriceImportSection() {
 
         {success && (
 
-          <div className="bg-green-50 border border-green-200 text-green-700 rounded-xl p-4 mt-5 font-semibold">
+          <div className="bg-green-50 border border-green-200 text-green-700 rounded-xl p-3 mt-3 font-semibold">
             {
               success
             }
           </div>
 
         )}
-
-        {rows.length >
-          0 && (
-
-          <button
-            type="button"
-            onClick={
-              importPrices
-            }
-            disabled={
-              importing ||
-              reading ||
-              resetting
-            }
-            className="w-full bg-[#007F80] text-white rounded-xl px-5 py-4 transition hover:bg-[#008F8C] font-semibold mt-6 disabled:opacity-40"
-          >
-            {importing
-              ? "กำลังนำเข้า..."
-              : "ยืนยันการนำเข้าราคาพิเศษ"}
-          </button>
-
-        )}
-
-        <details className="mt-6 rounded-xl border border-amber-200 bg-amber-50/50">
-          <summary className="cursor-pointer px-4 py-3 text-sm font-bold text-amber-800">
-            การจัดการขั้นสูง · รีเซ็ตราคาพิเศษทั้งหมด
-          </summary>
-          <div className="px-4 pb-4">
-        <div className="mt-6 border border-red-200 bg-red-50 rounded-xl p-5">
-
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-
-            <div>
-
-              <p className="font-bold text-red-700">
-                รีเซ็ตราคาพิเศษทั้งหมด
-              </p>
-
-              <p className="text-sm text-red-700 mt-1">
-                ล้างราคาพิเศษที่ใช้งานอยู่ทั้งหมด ลูกค้าทุกคนจะกลับไปใช้ราคาปกติจนกว่าจะนำเข้าไฟล์ใหม่
-              </p>
-
-            </div>
-
-            <button
-              type="button"
-              onClick={
-                resetAllSpecialPrices
-              }
-              disabled={
-                resetting ||
-                importing ||
-                reading
-              }
-              className="shrink-0 bg-white border border-red-300 text-red-700 rounded-xl px-5 py-3 font-semibold disabled:opacity-40"
-            >
-              {resetting
-                ? "กำลังรีเซ็ต..."
-                : "รีเซ็ตราคาพิเศษทั้งหมด"}
-            </button>
-
-          </div>
-
-        </div>
-          </div>
-        </details>
 
       </div>
 

@@ -145,9 +145,11 @@ function toExcelRow(dataset: SnapshotDataset, row: ExportRecord): (string | numb
 export default function CatalogExportButton({
   dataset,
   disabled = false,
+  onExportingChange,
 }: {
   dataset: SnapshotDataset;
   disabled?: boolean;
+  onExportingChange?: (exporting: boolean) => void;
 }) {
   const [exporting, setExporting] = useState(false);
   const [loaded, setLoaded] = useState(0);
@@ -158,6 +160,7 @@ export default function CatalogExportButton({
   async function download() {
     if (disabled || exporting) return;
     setExporting(true);
+    onExportingChange?.(true);
     setLoaded(0);
     setErrorMessage("");
     setSuccessMessage("");
@@ -278,28 +281,22 @@ export default function CatalogExportButton({
       setErrorMessage(error instanceof Error ? error.message : "ส่งออก Excel ไม่สำเร็จ");
     } finally {
       setExporting(false);
+      onExportingChange?.(false);
     }
   }
 
   return (
-    <div className="rounded-xl border border-[#CBEAE7] bg-[#F1FBFA] px-3.5 py-3 sm:px-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <p className="text-xs font-extrabold text-[#007F80]">01 · ดาวน์โหลดข้อมูลปัจจุบัน</p>
-          <p className="mt-1 text-xs leading-5 text-[#617781]">
-            {settings.description} · ใช้ไฟล์ล่าสุดก่อนเพิ่มหรือแก้ไขรายการ
-          </p>
-        </div>
+    <div className="catalog-export-control">
         <button
           type="button"
           onClick={() => void download()}
           disabled={disabled || exporting}
-          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-[#BFDCD9] bg-[#E4F3F1] px-4 py-2.5 text-sm font-extrabold text-[#006769] transition hover:bg-[#D3EBE8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#008D8C] disabled:cursor-not-allowed disabled:opacity-50"
+          title={settings.description}
+          className="catalog-export-action border border-[#BFDCD9] bg-[#E4F3F1] text-[#006769] hover:bg-[#D3EBE8]"
         >
           <span aria-hidden="true">↓</span>
           {exporting ? "กำลังส่งออก..." : "ดาวน์โหลด Excel ล่าสุด"}
         </button>
-      </div>
       {exporting && (
         <p role="status" className="mt-2 text-xs text-[#007F80]">
           กำลังอ่านข้อมูล {loaded.toLocaleString()} รายการ โปรดเปิดหน้านี้ไว้จนดาวน์โหลดเสร็จ

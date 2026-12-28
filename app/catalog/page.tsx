@@ -388,6 +388,8 @@ function calculatePriceBookCost(price: number, margin: number) {
 
 
 export default function CatalogPage() {
+  const [exportingMaster, setExportingMaster] = useState(false);
+  const [exportingVisible, setExportingVisible] = useState(false);
 
   const router =
 
@@ -3967,151 +3969,66 @@ export default function CatalogPage() {
 
   return (
 
-    <main className="min-h-screen bg-[#F6F9F9] pb-4 text-[#273C45]">
-      <div className="flex h-1.5 bg-[#00A6A6]" aria-hidden="true">
-        <div className="ml-auto w-20 bg-[#FFC629]" />
-      </div>
-      <header className="border-b border-[#DDEAEA] bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-7">
-          <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0">
-              <p className="text-xs font-bold tracking-wide text-[#007F80]">LOTUS’S B2B · MANAGER</p>
-              <h1 className="mt-1 text-2xl font-extrabold leading-tight tracking-tight text-[#273C45] sm:text-3xl">
-                จัดการข้อมูลสินค้า
-              </h1>
-              <p className="mt-1.5 text-sm leading-6 text-[#647782]">
-                ราคาและต้นทุน · ราคาพิเศษ · สินค้าที่แสดง · รูปสินค้า
-              </p>
-            </div>
-            <div className="hidden shrink-0 items-center gap-2 rounded-full bg-[#EAF9F8] px-3 py-2 text-xs font-bold text-[#007F80] sm:flex">
-              <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#FFC629]" />
-              4 หมวดข้อมูล
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <div className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
-        <details id="catalog-guide" className="mt-4 rounded-xl border border-[#CEEAE7] bg-white shadow-sm">
-          <summary className="cursor-pointer rounded-xl px-4 py-3.5 text-sm font-extrabold text-[#007F80] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00A6A6] sm:px-5">
-            คำแนะนำการอัปโหลด Excel
-          </summary>
-          <div className="px-4 pb-4 sm:px-5">
-            <p className="text-sm font-semibold text-[#273C45]">เริ่มจาก Excel ล่าสุดก่อนแก้ไขข้อมูล</p>
-            <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs leading-6 text-[#4E6470] sm:text-sm">
+    <main className="catalog-management-page min-h-screen bg-[#F6F9F9] pb-4 text-[#273C45]">
+      <div className="mx-auto max-w-6xl px-3 pb-6 sm:px-4">
+        <header className="flex flex-wrap items-center justify-between gap-2 py-3">
+          <h1 className="text-xl font-extrabold text-[#273C45]">จัดการข้อมูลสินค้า</h1>
+          <nav aria-label="ไปยังหมวดจัดการข้อมูล" className="flex flex-wrap gap-1.5">
+            <a href="#catalog-master" className="catalog-jump-link">Price Book</a>
+            <a href="#catalog-special" className="catalog-jump-link">Special Prices</a>
+            <a href="#catalog-visible" className="catalog-jump-link">Visible Products</a>
+            <a href="#catalog-pictures" className="catalog-jump-link">Product Pictures</a>
+          </nav>
+        </header>
+        <details id="catalog-guide" className="mb-2 catalog-inline-details">
+          <summary className="catalog-detail-summary">คำแนะนำการอัปโหลด Excel</summary>
+          <div className="px-3 pb-3 text-xs leading-5 text-[#4E6470]">
+            <ol className="list-decimal space-y-1 pl-5">
               <li>ดาวน์โหลดข้อมูลจริงจากหมวดที่ต้องการ</li>
               <li>เพิ่มหรือแก้ไขใน Excel โดยเก็บแถวเดิมที่ยังต้องใช้งานไว้</li>
-              <li>อัปโหลดไฟล์ ตรวจตัวอย่างและ SKU ก่อนยืนยันการนำเข้า</li>
+              <li>อัปโหลดไฟล์ .xlsx, .xls หรือ .csv ตรวจตัวอย่างและ SKU ก่อนยืนยันการนำเข้า</li>
             </ol>
-            <p className="mt-2 border-l-2 border-[#FFC629] pl-3 text-xs leading-6 text-[#805F14]">
+            <p className="mt-2 border-l-2 border-[#FFC629] pl-3 text-[#805F14]">
               หากมีการปรับราย SKU หลังจากดาวน์โหลด ให้ดาวน์โหลดไฟล์ใหม่ก่อนนำเข้า เพื่อป้องกันการเขียนทับข้อมูลล่าสุด
             </p>
           </div>
         </details>
-
-        <nav aria-label="ไปยังหมวดจัดการข้อมูล" className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <a href="#catalog-master" className="flex min-h-11 items-center gap-2 rounded-xl border border-[#D8E7E7] bg-white px-3 py-2.5 text-sm font-bold text-[#294D53] shadow-sm transition hover:border-[#00A6A6] hover:bg-[#F1FBFA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00A6A6]"><span className="text-xs font-extrabold text-[#007F80]">01</span> Price Book</a>
-          <a href="#catalog-special" className="flex min-h-11 items-center gap-2 rounded-xl border border-[#D8E7E7] bg-white px-3 py-2.5 text-sm font-bold text-[#294D53] shadow-sm transition hover:border-[#00A6A6] hover:bg-[#F1FBFA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00A6A6]"><span className="text-xs font-extrabold text-[#007F80]">02</span> Special Prices</a>
-          <a href="#catalog-visible" className="flex min-h-11 items-center gap-2 rounded-xl border border-[#D8E7E7] bg-white px-3 py-2.5 text-sm font-bold text-[#294D53] shadow-sm transition hover:border-[#00A6A6] hover:bg-[#F1FBFA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00A6A6]"><span className="text-xs font-extrabold text-[#007F80]">03</span> Visible Products</a>
-          <a href="#catalog-pictures" className="flex min-h-11 items-center gap-2 rounded-xl border border-[#D8E7E7] bg-white px-3 py-2.5 text-sm font-bold text-[#294D53] shadow-sm transition hover:border-[#00A6A6] hover:bg-[#F1FBFA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00A6A6]"><span className="text-xs font-extrabold text-[#007F80]">04</span> Product Pictures</a>
-        </nav>
-
-        <div className="mt-4 space-y-5">
-
-        {/* ================================================= */}
-
-        {/* 1. PRICE BOOK */}
-
-        {/* ================================================= */}
-
-
-
-        <section id="catalog-master" className="scroll-mt-5 overflow-hidden rounded-2xl border border-[#D8E7E7] bg-white shadow-sm">
-
-
-
-          <div className="border-b border-[#DFEEEE] bg-[#F4FBFB] p-4 sm:p-5">
-
-
-
-            <div className="flex items-start gap-4">
-
-
-
-              <div className="w-9 h-9 rounded-lg bg-[#007F80] text-white flex items-center justify-center font-extrabold shrink-0">
-
-                1
-
-              </div>
-
-
-
-              <div>
-
-
-
-                <h2 className="text-lg font-bold text-[#273C45]">
-
-                  Price Book
-
-                </h2>
-
-
-
-                <p className="text-sm text-gray-500 mt-1">
-
-                  จัดการราคาและต้นทุนราย SKU
-
-                </p>
-
-
-
-              </div>
-
-
-
+        <div className="space-y-2.5">
+        <section id="catalog-master" className="catalog-section">
+          <div className="catalog-section-heading">
+            <div className="min-w-0">
+              <h2 className="text-base font-extrabold text-[#273C45]">Price Book</h2>
+              <p className="text-xs text-[#647782]">ราคาและต้นทุนสินค้า</p>
             </div>
-
-
-
           </div>
-
-
-
-          <div className="p-4 sm:p-5">
-            {/* Manual price and cost adjustment. */}
-            <div id="catalog-master-price-editor" className="scroll-mt-24">
-              <ManualMasterPriceEditor
-                disabled={readingMaster || importingMaster || resettingProducts}
-                refreshToken={masterAdjustRevision}
-              />
+          <div className="catalog-section-body">
+            <div className="catalog-excel-actions" role="group" aria-label="จัดการ Excel Price Book">
+              <CatalogExportButton dataset="master" disabled={readingMaster || importingMaster || resettingProducts} onExportingChange={setExportingMaster} />
+              <label className="catalog-file-control">
+                <span className="sr-only">เลือกไฟล์ Price Book</span>
+                <input
+                  type="file"
+                  accept=".xlsx,.xls,.csv"
+                  disabled={exportingMaster || readingMaster || importingMaster || resettingProducts}
+                  onChange={(event) => handleMasterFile(event.target.files?.[0])}
+                  className="catalog-excel-file block w-full min-w-0 rounded-lg border bg-white text-sm"
+                />
+              </label>
+              <button type="button" onClick={importMaster} disabled={exportingMaster || readingMaster || importingMaster || resettingProducts || !masterPreview || masterRows.length === 0}
+                className="catalog-import-action" aria-label="ยืนยันการนำเข้า Price Book">
+                {importingMaster ? "กำลังนำเข้า..." : "ยืนยันการนำเข้า"}
+              </button>
+              <button type="button" onClick={resetAllProducts} disabled={exportingMaster || readingMaster || importingMaster || resettingProducts}
+                className="catalog-reset-action" aria-label="รีเซ็ต Product Master ทั้งหมด" title="รีเซ็ต Product Master ทั้งหมด">
+                {resettingProducts ? "กำลังรีเซ็ต..." : "รีเซ็ตทั้งหมด"}
+              </button>
             </div>
-            <div className="mb-4 border-t border-[#DEEBE8] pt-5">
-              <h3 className="text-base font-extrabold text-[#007F80]">จัดการ Price Book ผ่าน Excel</h3>
-              <p className="mt-1 text-xs leading-5 text-[#69818A]">
-                ดาวน์โหลดข้อมูลล่าสุด แก้ไขไฟล์ แล้วอัปโหลดเพื่อปรับปรุงสินค้าหลายรายการ
-              </p>
-            </div>
-
-
-
-            <div className="mb-6">
-              <CatalogExportButton
-                dataset="master"
-                disabled={readingMaster || importingMaster || resettingProducts}
-              />
-            </div>
-
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <h3 className="text-sm font-extrabold text-[#007F80]">ขั้นตอน 2 · อัปโหลดไฟล์ที่แก้ไข</h3>
-              <span className="text-xs text-[#718891]">ตรวจตัวอย่างก่อนยืนยัน</span>
-            </div>
-
-            <details className="mb-3 rounded-xl border border-[#E3EEEE] bg-[#F8FBFB]">
-              <summary className="cursor-pointer rounded-xl px-4 py-3 text-sm font-bold text-[#007F80] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00A6A6]">
+            <div className="catalog-support-row">
+            <details className="catalog-inline-details">
+              <summary className="catalog-detail-summary">
                 วิธีอัปโหลดและรูปแบบไฟล์
               </summary>
-              <div className="px-4 pb-4 text-sm">
+              <div className="px-3 pb-3 text-sm">
                 <div className="mt-3 text-sm">
                 <p className="font-semibold text-[#007F80]">Price Book</p>
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mt-2 text-gray-600">
@@ -4129,66 +4046,19 @@ export default function CatalogPage() {
               </div>
               </div>
             </details>
-
-
-
-            <label className="block mt-6">
-
-
-
-              <span className="text-sm font-semibold">
-
-                เลือกไฟล์ Price Book
-
-              </span>
-
-
-
-              <input
-
-                type="file"
-
-                accept=".xlsx,.xls,.csv"
-
-                disabled={
-
-                  readingMaster ||
-
-                  importingMaster ||
-
-                  resettingProducts
-
-                }
-
-                onChange={(event) =>
-
-                  handleMasterFile(
-
-                    event
-
-                      .target
-
-                      .files?.[0]
-
-                  )
-
-                }
-
-                className="catalog-excel-file block w-full min-w-0 rounded-xl border bg-white p-2 text-sm mt-2"
-
-              />
-
-
-
-            </label>
-
-
+            <details id="catalog-master-price-editor" className="catalog-inline-details">
+              <summary className="catalog-detail-summary">ปรับราคา / ต้นทุนราย SKU</summary>
+              <div className="px-3 pb-3">
+                <ManualMasterPriceEditor disabled={exportingMaster || readingMaster || importingMaster || resettingProducts} refreshToken={masterAdjustRevision} />
+              </div>
+            </details>
+            </div>
 
             {readingMaster && (
 
 
 
-              <div className="mt-5 bg-gray-50 rounded-xl p-4">
+              <div className="mt-3 bg-gray-50 rounded-xl p-3">
 
                 กำลังอ่าน Price Book...
 
@@ -4204,7 +4074,7 @@ export default function CatalogPage() {
 
 
 
-              <div className="mt-5 bg-red-50 border border-red-200 text-red-700 rounded-xl p-4">
+              <div className="mt-3 bg-red-50 border border-red-200 text-red-700 rounded-xl p-3">
 
                 {
 
@@ -4224,7 +4094,7 @@ export default function CatalogPage() {
 
 
 
-              <div className="mt-5 bg-green-50 border border-green-200 text-green-700 rounded-xl p-4 font-semibold">
+              <div className="mt-3 bg-green-50 border border-green-200 text-green-700 rounded-xl p-3 font-semibold">
 
                 {
 
@@ -4244,7 +4114,7 @@ export default function CatalogPage() {
 
 
 
-              <div className="mt-6">
+              <div className="mt-3">
 
 
 
@@ -4252,7 +4122,7 @@ export default function CatalogPage() {
 
 
 
-                  <div className="p-5 border-b">
+                  <div className="p-3 border-b">
 
 
 
@@ -4290,7 +4160,7 @@ export default function CatalogPage() {
 
 
 
-                    <div className="p-4 border-r border-b md:border-b-0">
+                    <div className="p-3 border-r border-b md:border-b-0">
 
 
 
@@ -4322,7 +4192,7 @@ export default function CatalogPage() {
 
 
 
-                    <div className="p-4 border-b md:border-r md:border-b-0">
+                    <div className="p-3 border-b md:border-r md:border-b-0">
 
 
 
@@ -4354,7 +4224,7 @@ export default function CatalogPage() {
 
 
 
-                    <div className="p-4 border-r">
+                    <div className="p-3 border-r">
 
 
 
@@ -4386,7 +4256,7 @@ export default function CatalogPage() {
 
 
 
-                    <div className="p-4 border-r">
+                    <div className="p-3 border-r">
 
 
 
@@ -4418,7 +4288,7 @@ export default function CatalogPage() {
 
 
 
-                    <div className="p-4">
+                    <div className="p-3">
 
 
 
@@ -4459,7 +4329,7 @@ export default function CatalogPage() {
 
 
                 {/* Cost validation is based on the same parsed rows sent to the import RPC. */}
-                <div className="mt-5 rounded-2xl border border-[#B7DDD9] bg-[#F4FBF9] p-4 sm:p-5">
+                <div className="mt-3 rounded-2xl border border-[#B7DDD9] bg-[#F4FBF9] p-3 sm:p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="font-bold text-[#173E31]">การตรวจสอบต้นทุน (Cost Validation)</p>
                     <span className={masterPreview.costColumnFound
@@ -4522,7 +4392,7 @@ export default function CatalogPage() {
 
 
 
-                <div className="mt-5">
+                <div className="mt-3">
 
 
 
@@ -4732,7 +4602,7 @@ export default function CatalogPage() {
 
 
 
-                  <div className="mt-5 bg-red-50 border border-red-200 rounded-xl p-4">
+                  <div className="mt-3 bg-red-50 border border-red-200 rounded-xl p-3">
 
 
 
@@ -4834,7 +4704,7 @@ export default function CatalogPage() {
 
 
 
-                  <div className="mt-6">
+                  <div className="mt-3">
 
 
 
@@ -4922,39 +4792,7 @@ export default function CatalogPage() {
 
 
 
-                <button
 
-                  type="button"
-
-                  onClick={
-
-                    importMaster
-
-                  }
-
-                  disabled={
-
-                    importingMaster ||
-
-                    resettingProducts ||
-
-                    masterRows.length ===
-
-                      0
-
-                  }
-
-                  className="w-full bg-[#007F80] text-white rounded-xl px-5 py-4 transition hover:bg-[#008F8C] font-semibold mt-6 disabled:opacity-40"
-
-                >
-
-                  {importingMaster
-
-                    ? "กำลังนำเข้า..."
-
-                    : "ยืนยันการนำเข้า Price Book"}
-
-                </button>
 
 
 
@@ -4969,69 +4807,6 @@ export default function CatalogPage() {
           </div>
 
 
-
-            <details className="mt-6 rounded-xl border border-amber-200 bg-amber-50/50">
-              <summary className="cursor-pointer px-4 py-3 text-sm font-bold text-amber-800">
-                การจัดการขั้นสูง · รีเซ็ต Product Master ทั้งหมด
-              </summary>
-              <div className="px-4 pb-4">
-            <div className="bg-red-50 border border-red-200 rounded-xl p-4">
-
-              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-
-                <div>
-
-                  <p className="font-semibold text-red-800">
-
-                    รีเซ็ต Product Master
-
-                  </p>
-
-                  <p className="text-sm text-red-700 mt-1">
-
-                    ปิดใช้งานสินค้าทั้งหมดและซ่อนจาก B2B Ordering โดยไม่ลบออเดอร์เก่าหรือประวัติ
-
-                  </p>
-
-                </div>
-
-                <button
-
-                  type="button"
-
-                  onClick={
-
-                    resetAllProducts
-
-                  }
-
-                  disabled={
-
-                    resettingProducts ||
-
-                    readingMaster ||
-
-                    importingMaster
-
-                  }
-
-                  className="shrink-0 bg-white border border-red-300 text-red-700 rounded-xl px-5 py-3 font-semibold disabled:opacity-40"
-
-                >
-
-                  {resettingProducts
-
-                    ? "กำลังรีเซ็ต..."
-
-                    : "รีเซ็ต Product Master ทั้งหมด"}
-
-                </button>
-
-              </div>
-
-            </div>
-              </div>
-            </details>
 
         </section>
 
@@ -5048,53 +4823,46 @@ export default function CatalogPage() {
 
 
 
-        <section id="catalog-visible" className="scroll-mt-5 overflow-hidden rounded-2xl border border-[#D8E7E7] bg-white shadow-sm">
-
-
-
-          <div className="border-b border-[#DFEEEE] bg-[#F4FBFB] p-4 sm:p-5">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex min-w-0 items-start gap-4">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#007F80] font-bold text-white">
-                  3
-                </div>
-                <div className="min-w-0">
-                  <h2 className="text-lg font-bold text-[#273C45]">Visible Products</h2>
-                  <p className="mt-1 text-sm text-gray-500">
-                    จัดการรายการสินค้าที่ลูกค้ามองเห็น
-                  </p>
-                </div>
-              </div>
-              <Link href="/catalog/visibility"
-                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-[#91D6CE] bg-[#E7F8F5] px-4 py-2.5 text-sm font-extrabold text-[#007D79] transition hover:bg-[#D8F3EE]">
-                <span aria-hidden="true">☷</span>
-                จัดการรายการสินค้าเป็นราย SKU
-                <span aria-hidden="true">↗</span>
-              </Link>
+        <section id="catalog-visible" className="catalog-section">
+          <div className="catalog-section-heading">
+            <div className="min-w-0">
+              <h2 className="text-base font-extrabold text-[#273C45]">Visible Products</h2>
+              <p className="text-xs text-[#647782]">รายการสินค้าที่ลูกค้ามองเห็น</p>
             </div>
+            <Link href="/catalog/visibility" className="catalog-section-link">จัดการเป็นราย SKU ↗</Link>
           </div>
-
-          <div className="p-4 sm:p-5">
-
-
-
-            <div className="mb-6">
-              <CatalogExportButton
-                dataset="visible"
-                disabled={readingVisible || previewingVisible || applyingVisible || resettingVisible}
-              />
+          <div className="catalog-section-body">
+            <div className="catalog-excel-actions" role="group" aria-label="จัดการ Excel Visible Products">
+              <CatalogExportButton dataset="visible" disabled={readingVisible || previewingVisible || applyingVisible || resettingVisible} onExportingChange={setExportingVisible} />
+              <label className="catalog-file-control">
+                <span className="sr-only">เลือกไฟล์ Visible Products</span>
+                <input
+                  type="file"
+                  accept=".xlsx,.xls,.csv"
+                  disabled={exportingVisible || readingVisible || previewingVisible || applyingVisible || resettingVisible}
+                  onChange={(event) => handleVisibleFile(event.target.files?.[0])}
+                  className="catalog-excel-file block w-full min-w-0 rounded-lg border bg-white text-sm"
+                />
+              </label>
+              <button type="button" onClick={previewVisibleImport} disabled={exportingVisible || readingVisible || previewingVisible || applyingVisible || resettingVisible || visibleHeaders.length === 0 || visibleSkuColumnIndex === null || visibleSalesColumnIndex === null || visibleCategoryColumnIndex === null}
+                className="catalog-import-action">
+                {previewingVisible ? `กำลังตรวจสอบ ${visibleStageProcessed.toLocaleString()} / ${visibleStageTotal.toLocaleString()}` : "ตรวจสอบ SKU"}
+              </button>
+              <button type="button" onClick={applyVisibleImport} disabled={exportingVisible || readingVisible || previewingVisible || applyingVisible || resettingVisible || !visiblePreview || visiblePreview.matchedCount === 0 || visiblePreview.invalidSalesCount > 0 || visiblePreview.invalidCategoryCount > 0}
+                className="catalog-import-action" aria-label="ยืนยันการอัปเดตสินค้าที่แสดง">
+                {applyingVisible ? `กำลังอัปเดต ${visibleStageProcessed.toLocaleString()} / ${visibleStageTotal.toLocaleString()}` : "ยืนยันการนำเข้า"}
+              </button>
+              <button type="button" onClick={resetVisibleProducts} disabled={exportingVisible || readingVisible || previewingVisible || applyingVisible || resettingVisible}
+                className="catalog-reset-action" aria-label="รีเซ็ตรายการที่แสดงทั้งหมด" title="รีเซ็ตรายการที่แสดงทั้งหมด">
+                {resettingVisible ? "กำลังรีเซ็ต..." : "รีเซ็ตทั้งหมด"}
+              </button>
             </div>
-
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <h3 className="text-sm font-extrabold text-[#007F80]">ขั้นตอน 2 · อัปโหลดไฟล์ที่แก้ไข</h3>
-              <span className="text-xs text-[#718891]">ตรวจตัวอย่างก่อนยืนยัน</span>
-            </div>
-
-            <details className="mb-3 rounded-xl border border-[#E3EEEE] bg-[#F8FBFB]">
-              <summary className="cursor-pointer rounded-xl px-4 py-3 text-sm font-bold text-[#007F80] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00A6A6]">
+            <p className="mt-1 text-xs text-[#805F14]">การนำเข้าใหม่จะแทนรายการที่แสดงทั้งหมด</p>
+            <details className="catalog-inline-details">
+              <summary className="catalog-detail-summary">
                 วิธีอัปโหลดและรูปแบบไฟล์
               </summary>
-              <div className="px-4 pb-4 text-sm">
+              <div className="px-3 pb-3 text-sm">
                 <p className="text-xs leading-5 text-gray-600">อัปโหลด Excel หรือ CSV ที่มี SKU, Sales และชื่อแผนกภาษาไทย ระบบจะเก็บชื่อแผนกตามไฟล์โดยตรงโดยไม่แปลอีกครั้ง</p>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-3 text-gray-600">
 
@@ -5114,73 +4882,11 @@ export default function CatalogPage() {
               </div>
             </details>
 
-
-
-            <label className="block">
-
-
-
-              <span className="text-sm font-semibold">
-
-                เลือกไฟล์
-
-              </span>
-
-
-
-              <input
-
-                type="file"
-
-                accept=".xlsx,.xls,.csv"
-
-                disabled={
-
-                  readingVisible ||
-
-                  applyingVisible ||
-
-                  resettingVisible
-
-                }
-
-                onChange={(event) =>
-
-                  handleVisibleFile(
-
-                    event
-
-                      .target
-
-                      .files?.[0]
-
-                  )
-
-                }
-
-                className="catalog-excel-file block w-full min-w-0 rounded-xl border bg-white p-2 text-sm mt-2"
-
-              />
-
-
-
-            </label>
-
-
-
-            <p className="text-xs text-gray-400 mt-2">
-
-              รองรับ .xlsx, .xls และ .csv
-
-            </p>
-
-
-
             {readingVisible && (
 
 
 
-              <div className="mt-5 bg-gray-50 rounded-xl p-4">
+              <div className="mt-3 bg-gray-50 rounded-xl p-3">
 
                 กำลังอ่านไฟล์...
 
@@ -5196,7 +4902,7 @@ export default function CatalogPage() {
 
 
 
-              <div className="mt-6 border-t pt-6">
+              <div className="mt-3 border-t pt-6">
 
 
 
@@ -5250,7 +4956,7 @@ export default function CatalogPage() {
 
 
 
-              <div className="mt-6">
+              <div className="mt-3">
 
 
 
@@ -5686,7 +5392,7 @@ export default function CatalogPage() {
 
 
 
-              <div className="mt-4 bg-gray-50 rounded-xl p-4">
+              <div className="mt-4 bg-gray-50 rounded-xl p-3">
 
 
 
@@ -5870,65 +5576,11 @@ export default function CatalogPage() {
 
 
 
-            {visibleHeaders.length >
-
-              0 && (
-
-
-
-              <button
-
-                type="button"
-
-                onClick={
-
-                  previewVisibleImport
-
-                }
-
-                disabled={
-
-                  previewingVisible ||
-
-                  resettingVisible ||
-
-                  visibleSkuColumnIndex ===
-
-                    null ||
-
-                  visibleSalesColumnIndex ===
-
-                    null ||
-
-                  visibleCategoryColumnIndex ===
-
-                    null
-
-                }
-
-                className="w-full bg-[#007F80] text-white rounded-xl px-5 py-4 transition hover:bg-[#008F8C] font-semibold mt-6 disabled:opacity-40"
-
-              >
-
-                {previewingVisible
-
-                  ? `กำลังตรวจสอบ ${visibleStageProcessed.toLocaleString()} / ${visibleStageTotal.toLocaleString()}`
-
-                  : "ตรวจสอบรายการสินค้า"}
-
-              </button>
-
-
-
-            )}
-
-
-
             {visibleMessage && (
 
 
 
-              <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 mt-5">
+              <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 mt-3">
 
                 {
 
@@ -5948,7 +5600,7 @@ export default function CatalogPage() {
 
 
 
-              <div className="bg-green-50 border border-green-200 text-green-700 rounded-xl p-4 mt-5 font-semibold">
+              <div className="bg-green-50 border border-green-200 text-green-700 rounded-xl p-3 mt-3 font-semibold">
 
                 {
 
@@ -5968,11 +5620,11 @@ export default function CatalogPage() {
 
 
 
-              <div className="mt-6 border rounded-2xl overflow-hidden">
+              <div className="mt-3 border rounded-2xl overflow-hidden">
 
 
 
-                <div className="p-5 border-b">
+                <div className="p-3 border-b">
 
 
 
@@ -6000,7 +5652,7 @@ export default function CatalogPage() {
 
 
 
-                  <div className="p-4 border-r border-b md:border-b-0">
+                  <div className="p-3 border-r border-b md:border-b-0">
 
 
 
@@ -6032,7 +5684,7 @@ export default function CatalogPage() {
 
 
 
-                  <div className="p-4 border-b md:border-r md:border-b-0">
+                  <div className="p-3 border-b md:border-r md:border-b-0">
 
 
 
@@ -6064,7 +5716,7 @@ export default function CatalogPage() {
 
 
 
-                  <div className="p-4 border-r">
+                  <div className="p-3 border-r">
 
 
 
@@ -6096,7 +5748,7 @@ export default function CatalogPage() {
 
 
 
-                  <div className="p-4 border-r">
+                  <div className="p-3 border-r">
 
 
 
@@ -6128,7 +5780,7 @@ export default function CatalogPage() {
 
 
 
-                  <div className="p-4 border-r">
+                  <div className="p-3 border-r">
 
 
 
@@ -6160,7 +5812,7 @@ export default function CatalogPage() {
 
 
 
-                  <div className="p-4 border-r">
+                  <div className="p-3 border-r">
 
 
 
@@ -6192,7 +5844,7 @@ export default function CatalogPage() {
 
 
 
-                  <div className="p-4">
+                  <div className="p-3">
 
 
 
@@ -6238,7 +5890,7 @@ export default function CatalogPage() {
 
 
 
-                  <div className="border-t p-5">
+                  <div className="border-t p-3">
 
 
 
@@ -6322,61 +5974,7 @@ export default function CatalogPage() {
 
 
 
-                <div className="border-t p-5 bg-gray-50">
 
-
-
-                  <button
-
-                    type="button"
-
-                    onClick={
-
-                      applyVisibleImport
-
-                    }
-
-                    disabled={
-
-                      applyingVisible ||
-
-                      resettingVisible ||
-
-                      visiblePreview
-
-                        .matchedCount ===
-
-                        0 ||
-
-                      visiblePreview
-
-                        .invalidSalesCount >
-
-                        0 ||
-
-                      visiblePreview
-
-                        .invalidCategoryCount >
-
-                        0
-
-                    }
-
-                    className="w-full bg-[#007F80] text-white rounded-xl px-5 py-4 transition hover:bg-[#008F8C] font-semibold disabled:opacity-40"
-
-                  >
-
-                    {applyingVisible
-
-                      ? `กำลังอัปเดต ${visibleStageProcessed.toLocaleString()} / ${visibleStageTotal.toLocaleString()}`
-
-                      : "ยืนยันการอัปเดต"}
-
-                  </button>
-
-
-
-                </div>
 
 
 
@@ -6391,51 +5989,6 @@ export default function CatalogPage() {
           </div>
 
 
-
-            <details className="mt-6 rounded-xl border border-amber-200 bg-amber-50/50">
-              <summary className="cursor-pointer px-4 py-3 text-sm font-bold text-amber-800">
-                การจัดการขั้นสูง · ซ่อนสินค้าที่แสดงทั้งหมด
-              </summary>
-              <div className="px-4 pb-4">
-            <div className="bg-red-50 border border-red-200 rounded-xl p-4">
-
-              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-
-                <div>
-
-                  <p className="font-semibold text-red-800">
-                    รีเซ็ตรายการสินค้าที่แสดง
-                  </p>
-
-                  <p className="text-sm text-red-700 mt-1">
-                    ซ่อนสินค้าที่กำลังแสดงให้ลูกค้าทั้งหมด โดยไม่ลบ Product Master ราคา หรือรูปสินค้า
-                  </p>
-
-                </div>
-
-                <button
-                  type="button"
-                  onClick={
-                    resetVisibleProducts
-                  }
-                  disabled={
-                    resettingVisible ||
-                    readingVisible ||
-                    previewingVisible ||
-                    applyingVisible
-                  }
-                  className="shrink-0 bg-white border border-red-300 text-red-700 rounded-xl px-5 py-3 font-semibold disabled:opacity-40"
-                >
-                  {resettingVisible
-                    ? "กำลังรีเซ็ต..."
-                    : "รีเซ็ตรายการที่แสดงทั้งหมด"}
-                </button>
-
-              </div>
-
-            </div>
-              </div>
-            </details>
 
         </section>
 
@@ -6449,102 +6002,13 @@ export default function CatalogPage() {
 
 
 
-        <div className="space-y-4">
-
-          <PictureImportSection
-
-            key={
-
-              pictureResetKey
-
-            }
-
-          />
-
-          <details className="rounded-xl border border-amber-200 bg-amber-50/50">
-            <summary className="cursor-pointer px-4 py-3 text-sm font-bold text-amber-800">
-              การจัดการขั้นสูง · รีเซ็ตรูปสินค้าทั้งหมด
-            </summary>
-            <div className="p-4">
-          <div className="bg-red-50 border border-red-200 rounded-2xl p-4">
-
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-
-              <div>
-
-                <p className="font-semibold text-red-800">
-
-                  รีเซ็ตรูปสินค้าทั้งหมด
-
-                </p>
-
-                <p className="text-sm text-red-700 mt-1">
-
-                  ล้างเฉพาะ URL รูปสินค้า โดยไม่ลบ Product Master ราคา หรือรายการสินค้าที่แสดง
-
-                </p>
-
-              </div>
-
-              <button
-
-                type="button"
-
-                onClick={
-
-                  resetAllPictures
-
-                }
-
-                disabled={
-
-                  resettingPictures
-
-                }
-
-                className="shrink-0 bg-white border border-red-300 text-red-700 rounded-xl px-5 py-3 font-semibold disabled:opacity-40"
-
-              >
-
-                {resettingPictures
-
-                  ? "กำลังรีเซ็ต..."
-
-                  : "รีเซ็ตรูปสินค้าทั้งหมด"}
-
-              </button>
-
-            </div>
-
-            {pictureResetMessage && (
-
-              <div className="mt-4 bg-white border border-red-200 text-red-700 rounded-xl p-4">
-
-                {pictureResetMessage}
-
-              </div>
-
-            )}
-
-            {pictureResetSuccess && (
-
-              <div className="mt-4 bg-white border border-green-200 text-green-700 rounded-xl p-4">
-
-                {pictureResetSuccess}
-
-              </div>
-
-            )}
-
-          </div>
-            </div>
-          </details>
-
-
-
-
-        </div>
-
+        <PictureImportSection
+          key={pictureResetKey}
+          onReset={resetAllPictures}
+          resetting={resettingPictures}
+          resetMessage={pictureResetMessage}
+          resetSuccess={pictureResetSuccess}
+        />
 
         </div>
       </div>
