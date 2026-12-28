@@ -637,13 +637,13 @@ export default function PictureImportSection() {
         <div className="flex items-start gap-4">
 
           <div className="w-9 h-9 rounded-lg bg-[#007F80] text-white flex items-center justify-center font-extrabold shrink-0">
-            3
+            4
           </div>
 
           <div>
 
             <h2 className="text-lg font-bold text-[#273C45]">
-              Picture Catalog · รูปสินค้า
+              Product Pictures
             </h2>
 
             <p className="text-sm text-gray-500 mt-1">
@@ -667,13 +667,12 @@ export default function PictureImportSection() {
           <span className="text-xs text-[#718891]">ตรวจตัวอย่างก่อนยืนยัน</span>
         </div>
 
-        <div className="rounded-xl border border-[#E3EEEE] bg-[#F8FBFB] p-4 text-sm">
-
-          <p className="font-semibold">
-            คอลัมน์ที่ระบบใช้
-          </p>
-
-          <div className="grid grid-cols-2 gap-2 mt-3 text-gray-600">
+        <details className="mb-3 rounded-xl border border-[#E3EEEE] bg-[#F8FBFB]">
+          <summary className="cursor-pointer rounded-xl px-4 py-3 text-sm font-bold text-[#007F80] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00A6A6]">
+            วิธีอัปโหลดและรูปแบบไฟล์
+          </summary>
+          <div className="px-4 pb-4 text-sm">
+            <div className="grid grid-cols-2 gap-2 mt-3 text-gray-600">
 
             <span>
               SKU
@@ -688,8 +687,8 @@ export default function PictureImportSection() {
           <p className="text-xs text-gray-400 mt-3">
             ระบบจะค้นหา Sheet ที่มีสองคอลัมน์นี้ให้อัตโนมัติ
           </p>
-
-        </div>
+          </div>
+        </details>
 
         <label className="block mt-6">
 
