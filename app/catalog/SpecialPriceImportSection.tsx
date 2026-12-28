@@ -833,11 +833,11 @@ export default function SpecialPriceImportSection() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-start gap-4">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#007F80] font-bold text-white">
-              4
+              2
             </div>
             <div className="min-w-0">
               <h2 className="text-lg font-bold text-[#273C45]">
-                ราคาพิเศษรายลูกค้า
+                Special Prices
               </h2>
               <p className="mt-1 text-sm text-gray-500">
                 จัดการราคาตกลงเฉพาะลูกค้า พร้อมส่งออกและนำเข้าราคาเดิมได้อย่างปลอดภัย
@@ -866,13 +866,12 @@ export default function SpecialPriceImportSection() {
           <span className="text-xs text-[#718891]">เพิ่มหรืออัปเดตเท่านั้น</span>
         </div>
 
-        <div className="rounded-xl border border-[#E3EEEE] bg-[#F8FBFB] p-4">
-
-          <p className="font-semibold">
-            รูปแบบไฟล์
-          </p>
-
-          <p className="text-sm text-gray-500 mt-2">
+        <details className="mb-3 rounded-xl border border-[#E3EEEE] bg-[#F8FBFB]">
+          <summary className="cursor-pointer rounded-xl px-4 py-3 text-sm font-bold text-[#007F80] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00A6A6]">
+            วิธีอัปโหลดและรูปแบบไฟล์
+          </summary>
+          <div className="px-4 pb-4 text-sm">
+            <p className="text-sm text-gray-500 mt-2">
             ต้องมี 3 คอลัมน์:{" "}
             <span className="font-medium text-gray-700">
               customer_code
@@ -899,8 +898,8 @@ export default function SpecialPriceImportSection() {
           <p className="text-xs text-gray-500 mt-1">
             Workflow ที่แนะนำ: ดาวน์โหลด Excel ล่าสุด เพิ่มหรือแก้ไขรายการ แล้วนำเข้าซ้ำได้โดยไม่ต้องรีเซ็ต การลบแถวจากไฟล์ไม่ลบราคาเดิมในระบบ
           </p>
-
-        </div>
+          </div>
+        </details>
 
         <label className="block mt-6">
 
