@@ -79,3 +79,10 @@ test("checkout validates the live flag server-side, not just the customer card",
   assert.match(checkout, /สินค้าหมดชั่วคราว กรุณากลับไปนำออกจากตะกร้า/);
   assert.match(checkout, /unavailableProduct \? 409 : 500/);
 });
+
+test("nine-digit stock input also resolves legacy SKUs stored without leading zeroes", () => {
+  assert.match(api, /sku\.replace\(\/\^0\+\/, ""\) \|\| "0"/);
+  assert.match(api, /\.eq\("catalogue_sku_key", catalogueSkuKey\(sku\)\)/);
+  assert.match(api, /\.eq\("catalogue_sku_key", catalogueSkuKey\(body\.sku\)\)/);
+  assert.match(api, /sku: body\.sku, productName:/);
+});
