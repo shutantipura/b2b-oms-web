@@ -99,11 +99,13 @@ type VisibleUploadRow = {
 type MasterPreview = {
 
   costColumnFound: boolean;
+  costSource: "cost" | "gp" | "none";
   numericCostCount: number;
   unavailableCostCount: number;
   blankCostCount: number;
   invalidCostCount: number;
   abovePriceCount: number;
+  zeroCostCount: number;
 
   totalRows: number;
 
@@ -316,6 +318,65 @@ function roundCostToTwoDecimals(text: string) {
     + Number((fraction + "00").slice(0, 2))
     + (fraction.length > 2 && fraction[2] >= "5" ? 1 : 0);
   return cents / 100;
+}
+
+// Both formats have a Product header, but with different meanings.
+// Match complete schemas before mapping columns, and allow a metadata preamble.
+const LEGACY_MASTER_HEADERS = ["sku", "product", "unit", "normalprice"];
+const PRICE_BOOK_HEADERS = ["product", "productname", "um", "price", "gp"];
+
+function findMasterHeader(data: unknown[][]) {
+  for (let rowIndex = 0; rowIndex < Math.min(data.length, 10); rowIndex++) {
+    const headers = data[rowIndex].map(value => normalizeHeader(String(value ?? "")));
+    const legacy = LEGACY_MASTER_HEADERS.every(header => headers.includes(header));
+    const priceBook = PRICE_BOOK_HEADERS.every(header => headers.includes(header));
+    if (!legacy && !priceBook) continue;
+    if (legacy && priceBook) {
+      throw new Error("พบหัวคอลัมน์ทั้งสองรูปแบบในแถวเดียวกัน กรุณาใช้รูปแบบเดียว");
+    }
+    const required = priceBook ? PRICE_BOOK_HEADERS : LEGACY_MASTER_HEADERS;
+    if (required.some(header => headers.filter(value => value === header).length !== 1)) {
+      throw new Error("พบหัวคอลัมน์ซ้ำ กรุณาเลือก Price Zone เดียวและลบคอลัมน์ซ้ำก่อนนำเข้า");
+    }
+    if (legacy && headers.filter(value => value === "cost").length > 1) {
+      throw new Error("พบหัวคอลัมน์ Cost ซ้ำ");
+    }
+    return { rowIndex, headers, priceBook };
+  }
+  throw new Error("ไม่พบหัวคอลัมน์ใน 10 แถวแรก: Product, Product Name, Um, Price, GP หรือ SKU, Product, Unit, Normal Price");
+}
+
+type PriceBookCell = { t?: string; v?: unknown; w?: string; z?: string };
+
+function readPriceBookGp(cell: PriceBookCell | undefined, formatted: unknown):
+  { kind: "blank" | "unavailable" | "invalid" } | { kind: "value"; margin: number } {
+  if (cell?.t === "e") {
+    return { kind: Number(cell.v) === 0x2A ? "unavailable" : "invalid" };
+  }
+  if (cell?.t === "n" && typeof cell.v === "number") {
+    // Excel stores percentages as fractions. Read the full underlying value,
+    // not the rounded display text, and never guess the scale of a plain number.
+    const isPercentage = cell.z?.includes("%") || cell.w?.includes("%") ||
+      String(formatted ?? "").includes("%");
+    if (!isPercentage && cell.v !== 0) return { kind: "invalid" };
+    return Number.isFinite(cell.v) && cell.v <= 1
+      ? { kind: "value", margin: cell.v } : { kind: "invalid" };
+  }
+  const text = String(cell?.v ?? formatted ?? "").trim();
+  if (!text) return { kind: "blank" };
+  if (/^(?:n\/?a|#n\/a)$/i.test(text)) return { kind: "unavailable" };
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)\s*%$/.test(text)) {
+    return { kind: "invalid" };
+  }
+  const margin = Number(text.replace("%", "").trim()) / 100;
+  return Number.isFinite(margin) && margin <= 1
+    ? { kind: "value", margin } : { kind: "invalid" };
+}
+
+function calculatePriceBookCost(price: number, margin: number) {
+  const cents = price * (1 - margin) * 100;
+  // Avoid floating point artifacts at exact half-cent boundaries.
+  return Math.round(cents + Number.EPSILON * Math.max(1, Math.abs(cents)) * 2) / 100;
 }
 
 // =======================================================
@@ -967,6 +1028,7 @@ export default function CatalogPage() {
           {
 
             type: "array",
+              cellNF: true,
 
           }
 
@@ -1000,15 +1062,9 @@ export default function CatalogPage() {
 
 
 
-      const selectedSheetName =
-
-        preferredSheet ??
-
-        workbook
-
-          .SheetNames[0];
-
-
+      const selectedSheetName = preferredSheet ??
+        workbook.SheetNames.find(name => name.trim().toLowerCase() === "export") ??
+        workbook.SheetNames[0];
 
       if (
 
@@ -1076,190 +1132,16 @@ export default function CatalogPage() {
 
 
 
-      const headerRow =
-
-        data[0].map(
-
-          (
-
-            value
-
-          ) =>
-
-            String(
-
-              value ??
-
-                ""
-
-            ).trim()
-
-        );
-
-
-
-      const normalizedHeaders =
-
-        headerRow.map(
-
-          normalizeHeader
-
-        );
-
+      const { rowIndex: headerIndex, headers: normalizedHeaders, priceBook } = findMasterHeader(data);
       const worksheetOrigin = XLSX.utils.decode_range(sheet["!ref"] ?? "A1").s;
-
-
-
-      const skuIndex =
-
-        normalizedHeaders.indexOf(
-
-          "sku"
-
-        );
-
-
-
-      const productIndex =
-
-        normalizedHeaders.indexOf(
-
-          "product"
-
-        );
-
-
-
-      const unitIndex =
-
-        normalizedHeaders.indexOf(
-
-          "unit"
-
-        );
-
-
-
-      const priceIndex =
-
-        normalizedHeaders.indexOf(
-
-          "normalprice"
-
-        );
-
-      // Optional confidential unit cost (same unit as selling price).
-      const costIndex = normalizedHeaders.indexOf("cost");
-
-
-
-
-
-      const missingHeaders:
-
-        string[] =
-
-        [];
-
-
-
-      if (
-
-        skuIndex === -1
-
-      ) {
-
-        missingHeaders.push(
-
-          "SKU"
-
-        );
-
-      }
-
-
-
-      if (
-
-        productIndex === -1
-
-      ) {
-
-        missingHeaders.push(
-
-          "Product"
-
-        );
-
-      }
-
-
-
-      if (
-
-        unitIndex === -1
-
-      ) {
-
-        missingHeaders.push(
-
-          "Unit"
-
-        );
-
-      }
-
-
-
-      if (
-
-        priceIndex === -1
-
-      ) {
-
-        missingHeaders.push(
-
-          "Normal Price"
-
-        );
-
-      }
-
-
-
-
-
-      if (
-
-        missingHeaders.length >
-
-        0
-
-      ) {
-
-        throw new Error(
-
-          `ไม่พบคอลัมน์: ${missingHeaders.join(
-
-            ", "
-
-          )}`
-
-        );
-
-      }
-
-
-
-      const rawRows =
-
-        data.slice(
-
-          1
-
-        );
-
-
+      const skuIndex = normalizedHeaders.indexOf(priceBook ? "product" : "sku");
+      const productIndex = normalizedHeaders.indexOf(priceBook ? "productname" : "product");
+      const unitIndex = normalizedHeaders.indexOf(priceBook ? "um" : "unit");
+      const priceIndex = normalizedHeaders.indexOf(priceBook ? "price" : "normalprice");
+      const gpIndex = priceBook ? normalizedHeaders.indexOf("gp") : -1;
+      const costIndex = priceBook ? -1 : normalizedHeaders.indexOf("cost");
+
+      const rawRows = data.slice(headerIndex + 1);
 
       const validRows:
 
@@ -1365,29 +1247,20 @@ export default function CatalogPage() {
 
 
 
-          const rawPrice =
-
-            row[
-
-              priceIndex
-
-            ];
-
-          const costCell = costIndex >= 0
-            ? sheet[XLSX.utils.encode_cell({
-                r: worksheetOrigin.r + index + 1,
-                c: worksheetOrigin.c + costIndex,
-              })]
-            : undefined;
-          // Excel formula #N/A cells have type "e" and numeric error code 0x2A.
-          // Preserve the distinction from an empty cell, which keeps old cost.
+          const cellAt = (columnIndex: number) => columnIndex < 0 ? undefined :
+            sheet[XLSX.utils.encode_cell({
+              r: worksheetOrigin.r + headerIndex + index + 1,
+              c: worksheetOrigin.c + columnIndex,
+            })];
+          const priceCell = cellAt(priceIndex);
+          const rawPrice = priceBook && priceCell?.t === "n" ? priceCell.v : row[priceIndex];
+          const costCell = cellAt(costIndex);
+          const gpCell = cellAt(gpIndex);
+          // Preserve the distinction between explicit #N/A and a blank.
           const rawCost = costCell?.t === "e"
             ? (Number(costCell.v) === 0x2A ? "#N/A" : (costCell.w ?? "#ERROR"))
             : costIndex >= 0 ? row[costIndex] : null;
-
-
-
-
+          const rawGp = gpCell?.t === "e" ? "#ERROR" : gpIndex >= 0 ? row[gpIndex] : null;
 
           const completelyBlank =
 
@@ -1407,7 +1280,8 @@ export default function CatalogPage() {
 
               "" &&
 
-            String(rawCost ?? "").trim() === "";
+            String(rawCost ?? "").trim() === "" &&
+            String(rawGp ?? "").trim() === "";
 
 
 
@@ -1431,7 +1305,7 @@ export default function CatalogPage() {
 
           const rowNumber =
 
-            index + 2;
+            worksheetOrigin.r + headerIndex + index + 2;
 
 
 
@@ -1491,6 +1365,11 @@ export default function CatalogPage() {
 
 
 
+          if (priceBook && !unit) {
+            invalidRows.push({ rowNumber, sku, reason: "ไม่มีหน่วยสินค้า (Um)" });
+            return;
+          }
+
           const price =
 
             parsePrice(
@@ -1505,7 +1384,7 @@ export default function CatalogPage() {
 
             price === null ||
 
-            price < 0
+            price < 0 || (priceBook && price === 0)
 
           ) {
 
@@ -1533,23 +1412,34 @@ export default function CatalogPage() {
 
 
 
-          // Blank or missing cost does not overwrite any previously imported cost.
-          const cleanedCost = String(rawCost ?? "").replace(/[,฿]/g, "").trim();
-          const costProvided = cleanedCost.length > 0;
-          const costUnavailable = /^(?:n\/?a|#n\/a)$/i.test(cleanedCost);
-          if (costProvided && !costUnavailable && !/^[0-9]{1,10}(?:\.[0-9]+)?$/.test(cleanedCost)) {
-            invalidRows.push({
-              rowNumber,
-              sku,
-              reason: "ต้นทุน (Cost) ต้องเป็นตัวเลขไม่ติดลบ หรือ N/A",
-            });
-            return;
+          let parsedCost: MasterProduct["cost"];
+          if (priceBook) {
+            const gp = readPriceBookGp(gpCell, rawGp);
+            if (gp.kind === "invalid") {
+              invalidRows.push({
+                rowNumber, sku,
+                reason: "ต้นทุน (Cost) คำนวณไม่ได้: GP ต้องเป็นเปอร์เซ็นต์ไม่เกิน 100% (ค่าติดลบได้), ว่าง หรือ N/A",
+              });
+              return;
+            }
+            parsedCost = gp.kind === "value" ? calculatePriceBookCost(price, gp.margin)
+              : gp.kind === "unavailable" ? "N/A" : null;
+          } else {
+            // Blank or missing cost does not overwrite previously imported cost.
+            const cleanedCost = String(rawCost ?? "").replace(/[,฿]/g, "").trim();
+            const costProvided = cleanedCost.length > 0;
+            const costUnavailable = /^(?:n\/?a|#n\/a)$/i.test(cleanedCost);
+            if (costProvided && !costUnavailable && !/^[0-9]{1,10}(?:\.[0-9]+)?$/.test(cleanedCost)) {
+              invalidRows.push({
+                rowNumber, sku,
+                reason: "ต้นทุน (Cost) ต้องเป็นตัวเลขไม่ติดลบ หรือ N/A",
+              });
+              return;
+            }
+            parsedCost = costUnavailable ? "N/A" :
+              costProvided ? roundCostToTwoDecimals(cleanedCost) : null;
           }
-          // Empty cell preserves the old cost; explicit N/A clears it.
-          const parsedCost = costUnavailable
-            ? "N/A" as const
-            : costProvided ? roundCostToTwoDecimals(cleanedCost) : null;
-          if (typeof parsedCost === "number" && parsedCost >= 10_000_000_000) {
+          if (typeof parsedCost === "number" && (!Number.isFinite(parsedCost) || parsedCost < 0 || parsedCost >= 10_000_000_000)) {
             invalidRows.push({
               rowNumber,
               sku,
@@ -1660,12 +1550,14 @@ export default function CatalogPage() {
 
         {
 
-          costColumnFound: costIndex >= 0,
+          costColumnFound: costIndex >= 0 || gpIndex >= 0,
+          costSource: priceBook ? "gp" : costIndex >= 0 ? "cost" : "none",
           numericCostCount: validRows.filter((row) => typeof row.cost === "number").length,
           unavailableCostCount: validRows.filter((row) => row.cost === "N/A").length,
           blankCostCount: validRows.filter((row) => row.cost === null).length,
           invalidCostCount: invalidRows.filter((row) => row.reason.startsWith("ต้นทุน (Cost)")).length,
           abovePriceCount: validRows.filter((row) => typeof row.cost === "number" && row.cost > row.normal_price).length,
+          zeroCostCount: validRows.filter((row) => row.cost === 0).length,
 
           totalRows,
 
@@ -1771,7 +1663,12 @@ export default function CatalogPage() {
 
           `SKU ซ้ำ: ${masterPreview.duplicateCount.toLocaleString()}\n\n` +
 
-          `สินค้าที่มีอยู่แล้วจะถูกอัปเดต และสินค้าใหม่จะถูกเพิ่ม`
+          (masterPreview.costSource === "gp"
+            ? `ต้นทุนคำนวณจาก Price × (1 − GP) โปรดตรวจสอบฐาน VAT และ Price Zone\n` +
+              `GP ว่าง (คงต้นทุนเดิม): ${masterPreview.blankCostCount.toLocaleString()}\n` +
+              `ต้นทุนสูงกว่าราคา: ${masterPreview.abovePriceCount.toLocaleString()} / ต้นทุนเป็น 0: ${masterPreview.zeroCostCount.toLocaleString()}\n\n`
+            : "") +
+          `สินค้าที่มีอยู่แล้วจะถูกอัปเดต และสินค้าใหม่จะถูกเพิ่ม (SKU ซ้ำใช้แถวแรกที่ข้อมูลถูกต้อง)`
 
       );
 
@@ -4227,55 +4124,21 @@ export default function CatalogPage() {
 
 
 
-              <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mt-3 text-gray-600">
-
-
-
-                <span>
-
-                  SKU
-
-                </span>
-
-
-
-                <span>
-
-                  Product
-
-                </span>
-
-
-
-                <span>
-
-                  Unit
-
-                </span>
-
-
-
-                <span>
-
-                  Normal Price
-
-                </span>
-
-                <span className="font-semibold text-[#007F80]">Cost (optional)</span>
-
-
-
-
-
+              <div className="mt-3 text-sm">
+                <p className="font-semibold text-[#007F80]">Price Book</p>
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mt-2 text-gray-600">
+                  <span>Product</span><span>Product Name</span><span>Um</span><span>Price</span><span>GP</span>
+                </div>
+                <p className="mt-3 text-xs text-gray-600 leading-5">
+                  รองรับ Sheet “Export” และหัวคอลัมน์ใน 10 แถวแรก คำนวณ Cost = Price × (1 − GP) โดยใช้ค่าเปอร์เซ็นต์จริงใน Excel แล้วปัดเป็น 2 ตำแหน่ง
+                  GP ติดลบได้ แต่ห้ามเกิน 100% ช่องว่างจะคงต้นทุนเดิมไว้ และ N/A จะล้างต้นทุนเดิม
+                  กรุณาเลือก Price Zone เดียวต่อไฟล์
+                </p>
+                <p className="mt-3 text-xs text-gray-500 leading-5">
+                  รองรับรูปแบบเดิม Sheet “Master Price”: SKU, Product, Unit, Normal Price, Cost (ไม่บังคับ)
+                  หมวดหมู่ยังจัดการผ่าน Visible Products เท่านั้น
+                </p>
               </div>
-
-
-
-              <p className="text-xs text-gray-400 mt-3">
-
-                รองรับ Cost (ต้นทุนต่อหน่วยเดียวกับราคา) · ทศนิยมเกิน 2 ตำแหน่งจะปัดเป็น 2 ตำแหน่ง · ใส่ N/A หรือ #N/A เพื่อล้างต้นทุนเดิมและแสดง N/A · ช่องว่างจะเก็บต้นทุนเดิมไว้ · ไม่ต้องมีคอลัมน์ Category — หมวดหมู่สินค้าจัดการผ่าน Visible Products เท่านั้น ระบบจะเลือก Sheet ชื่อ “Master Price” ให้อัตโนมัติ
-
-              </p>
 
 
 
@@ -4616,11 +4479,14 @@ export default function CatalogPage() {
                     <span className={masterPreview.costColumnFound
                       ? "rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800"
                       : "rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800"}>
-                      {masterPreview.costColumnFound ? "✓ พบคอลัมน์ Cost" : "⚠ ไม่พบคอลัมน์ Cost"}
+                      {masterPreview.costSource === "gp" ? "✓ คำนวณ Cost จาก GP" : masterPreview.costColumnFound ? "✓ พบคอลัมน์ Cost" : "⚠ ไม่พบคอลัมน์ Cost"}
                     </span>
                   </div>
                   {masterPreview.costColumnFound ? (
                     <>
+                      {masterPreview.costSource === "gp" && (
+                        <p className="mt-3 text-xs text-gray-600">ต้นทุนที่แสดงคำนวณจาก Price × (1 − GP) ก่อนยืนยัน โปรดตรวจสอบว่า Price และ GP ใช้ฐาน VAT เดียวกัน</p>
+                      )}
                       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
                         <div className="rounded-xl border bg-white p-3">
                           <p className="text-xs text-gray-500">ต้นทุนตัวเลขที่อ่านได้</p>
@@ -4648,6 +4514,9 @@ export default function CatalogPage() {
                         <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
                           ⚠ พบ {masterPreview.abovePriceCount.toLocaleString()} SKU ที่ต้นทุนสูงกว่าราคาขาย — โปรดตรวจสอบก่อนนำเข้า
                         </p>
+                      )}
+                      {masterPreview.costSource === "gp" && masterPreview.zeroCostCount > 0 && (
+                        <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">พบ {masterPreview.zeroCostCount.toLocaleString()} SKU ที่คำนวณได้ต้นทุน 0 — โปรดตรวจสอบ GP และการปัดเศษก่อนนำเข้า</p>
                       )}
                       {masterPreview.invalidCostCount > 0 && (
                         <p className="mt-2 text-sm text-red-700">
