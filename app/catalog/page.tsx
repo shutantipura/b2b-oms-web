@@ -3980,7 +3980,7 @@ export default function CatalogPage() {
                 จัดการข้อมูลสินค้า
               </h1>
               <p className="mt-1.5 text-sm leading-6 text-[#647782]">
-                สินค้าหมดชั่วคราว · ราคาและต้นทุน · สินค้าที่แสดง · รูปสินค้า · ราคาพิเศษ
+                ราคาและต้นทุน · ราคาพิเศษ · สินค้าที่แสดง · รูปสินค้า
               </p>
             </div>
             <div className="hidden shrink-0 items-center gap-2 rounded-full bg-[#EAF9F8] px-3 py-2 text-xs font-bold text-[#007F80] sm:flex">
@@ -3992,46 +3992,35 @@ export default function CatalogPage() {
       </header>
 
       <div className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
-        <section id="catalog-guide" className="mt-4 rounded-xl border border-[#CEEAE7] bg-white px-4 py-3.5 shadow-sm sm:px-5">
-          <div className="flex items-start gap-3">
-            <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#FFF5D6] text-lg font-extrabold text-[#B27900]">↻</span>
-            <div className="min-w-0 flex-1">
-              <h2 className="text-sm font-extrabold text-[#273C45]">เริ่มจาก Excel ล่าสุดก่อนแก้ไขข้อมูล</h2>
-              <p className="mt-1 text-xs leading-5 text-[#617781] sm:text-sm">
-                <span className="font-semibold text-[#007F80]">ดาวน์โหลด</span>
-                {" → "}เพิ่ม/แก้ไขแถว{" → "}อัปโหลด{" → "}ตรวจสอบและยืนยัน
-              </p>
-            </div>
+        <details id="catalog-guide" className="mt-4 rounded-xl border border-[#CEEAE7] bg-white shadow-sm">
+          <summary className="cursor-pointer rounded-xl px-4 py-3.5 text-sm font-extrabold text-[#007F80] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00A6A6] sm:px-5">
+            คำแนะนำการอัปโหลด Excel
+          </summary>
+          <div className="px-4 pb-4 sm:px-5">
+            <p className="text-sm font-semibold text-[#273C45]">เริ่มจาก Excel ล่าสุดก่อนแก้ไขข้อมูล</p>
+            <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs leading-6 text-[#4E6470] sm:text-sm">
+              <li>ดาวน์โหลดข้อมูลจริงจากหมวดที่ต้องการ</li>
+              <li>เพิ่มหรือแก้ไขใน Excel โดยเก็บแถวเดิมที่ยังต้องใช้งานไว้</li>
+              <li>อัปโหลดไฟล์ ตรวจตัวอย่างและ SKU ก่อนยืนยันการนำเข้า</li>
+            </ol>
+            <p className="mt-2 border-l-2 border-[#FFC629] pl-3 text-xs leading-6 text-[#805F14]">
+              หากมีการปรับราย SKU หลังจากดาวน์โหลด ให้ดาวน์โหลดไฟล์ใหม่ก่อนนำเข้า เพื่อป้องกันการเขียนทับข้อมูลล่าสุด
+            </p>
           </div>
-          <details className="group mt-2 pl-12">
-            <summary className="w-fit cursor-pointer text-xs font-bold text-[#007F80] hover:underline">
-              ดูคำแนะนำและข้อควรระวัง
-            </summary>
-            <div className="mt-3 rounded-lg bg-[#F5FAFA] p-3 text-xs leading-6 text-[#4E6470]">
-              <ol className="list-decimal space-y-1 pl-4">
-                <li>ดาวน์โหลดข้อมูลจริงจากหมวดที่ต้องการ</li>
-                <li>เพิ่มหรือแก้ไขใน Excel โดยเก็บแถวเดิมที่ยังต้องใช้งานไว้</li>
-                <li>อัปโหลดไฟล์ ตรวจตัวอย่างและ SKU ก่อนยืนยันการนำเข้า</li>
-              </ol>
-              <p className="mt-2 border-l-2 border-[#FFC629] pl-3 text-[#805F14]">
-                หากมีการปรับราย SKU หลังจากดาวน์โหลด ให้ดาวน์โหลดไฟล์ใหม่ก่อนนำเข้า เพื่อป้องกันการเขียนทับข้อมูลล่าสุด
-              </p>
-            </div>
-          </details>
-        </section>
+        </details>
 
         <nav aria-label="ไปยังหมวดจัดการข้อมูล" className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <a href="#catalog-master" className="flex min-h-11 items-center gap-2 rounded-xl border border-[#D8E7E7] bg-white px-3 py-2.5 text-sm font-bold text-[#294D53] shadow-sm transition hover:border-[#00A6A6] hover:bg-[#F1FBFA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00A6A6]"><span className="text-xs font-extrabold text-[#007F80]">01</span> สินค้าหมด / ราคา</a>
-          <a href="#catalog-visible" className="flex min-h-11 items-center gap-2 rounded-xl border border-[#D8E7E7] bg-white px-3 py-2.5 text-sm font-bold text-[#294D53] shadow-sm transition hover:border-[#00A6A6] hover:bg-[#F1FBFA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00A6A6]"><span className="text-xs font-extrabold text-[#007F80]">02</span> สินค้าที่แสดง</a>
-          <a href="#catalog-pictures" className="flex min-h-11 items-center gap-2 rounded-xl border border-[#D8E7E7] bg-white px-3 py-2.5 text-sm font-bold text-[#294D53] shadow-sm transition hover:border-[#00A6A6] hover:bg-[#F1FBFA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00A6A6]"><span className="text-xs font-extrabold text-[#007F80]">03</span> รูปสินค้า</a>
-          <a href="#catalog-special" className="flex min-h-11 items-center gap-2 rounded-xl border border-[#D8E7E7] bg-white px-3 py-2.5 text-sm font-bold text-[#294D53] shadow-sm transition hover:border-[#00A6A6] hover:bg-[#F1FBFA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00A6A6]"><span className="text-xs font-extrabold text-[#007F80]">04</span> ราคาพิเศษ</a>
+          <a href="#catalog-master" className="flex min-h-11 items-center gap-2 rounded-xl border border-[#D8E7E7] bg-white px-3 py-2.5 text-sm font-bold text-[#294D53] shadow-sm transition hover:border-[#00A6A6] hover:bg-[#F1FBFA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00A6A6]"><span className="text-xs font-extrabold text-[#007F80]">01</span> Price Book</a>
+          <a href="#catalog-special" className="flex min-h-11 items-center gap-2 rounded-xl border border-[#D8E7E7] bg-white px-3 py-2.5 text-sm font-bold text-[#294D53] shadow-sm transition hover:border-[#00A6A6] hover:bg-[#F1FBFA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00A6A6]"><span className="text-xs font-extrabold text-[#007F80]">02</span> Special Prices</a>
+          <a href="#catalog-visible" className="flex min-h-11 items-center gap-2 rounded-xl border border-[#D8E7E7] bg-white px-3 py-2.5 text-sm font-bold text-[#294D53] shadow-sm transition hover:border-[#00A6A6] hover:bg-[#F1FBFA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00A6A6]"><span className="text-xs font-extrabold text-[#007F80]">03</span> Visible Products</a>
+          <a href="#catalog-pictures" className="flex min-h-11 items-center gap-2 rounded-xl border border-[#D8E7E7] bg-white px-3 py-2.5 text-sm font-bold text-[#294D53] shadow-sm transition hover:border-[#00A6A6] hover:bg-[#F1FBFA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00A6A6]"><span className="text-xs font-extrabold text-[#007F80]">04</span> Product Pictures</a>
         </nav>
 
         <div className="mt-4 space-y-5">
 
         {/* ================================================= */}
 
-        {/* 1. PRODUCT MASTER */}
+        {/* 1. PRICE BOOK */}
 
         {/* ================================================= */}
 
@@ -4063,7 +4052,7 @@ export default function CatalogPage() {
 
                 <h2 className="text-lg font-bold text-[#273C45]">
 
-                  Product Master และราคาปกติ
+                  Price Book
 
                 </h2>
 
@@ -4098,7 +4087,7 @@ export default function CatalogPage() {
               />
             </div>
             <div className="mb-4 border-t border-[#DEEBE8] pt-5">
-              <h3 className="text-base font-extrabold text-[#007F80]">จัดการ Product Master ผ่าน Excel</h3>
+              <h3 className="text-base font-extrabold text-[#007F80]">จัดการ Price Book ผ่าน Excel</h3>
               <p className="mt-1 text-xs leading-5 text-[#69818A]">
                 ดาวน์โหลดข้อมูลล่าสุด แก้ไขไฟล์ แล้วอัปโหลดเพื่อปรับปรุงสินค้าหลายรายการ
               </p>
@@ -4118,19 +4107,12 @@ export default function CatalogPage() {
               <span className="text-xs text-[#718891]">ตรวจตัวอย่างก่อนยืนยัน</span>
             </div>
 
-            <div className="rounded-xl border border-[#E3EEEE] bg-[#F8FBFB] p-4 text-sm">
-
-
-
-              <p className="font-semibold">
-
-                รูปแบบที่ต้องการ
-
-              </p>
-
-
-
-              <div className="mt-3 text-sm">
+            <details className="mb-3 rounded-xl border border-[#E3EEEE] bg-[#F8FBFB]">
+              <summary className="cursor-pointer rounded-xl px-4 py-3 text-sm font-bold text-[#007F80] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00A6A6]">
+                วิธีอัปโหลดและรูปแบบไฟล์
+              </summary>
+              <div className="px-4 pb-4 text-sm">
+                <div className="mt-3 text-sm">
                 <p className="font-semibold text-[#007F80]">Price Book</p>
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mt-2 text-gray-600">
                   <span>Product</span><span>Product Name</span><span>Um</span><span>Price</span><span>GP</span>
@@ -4145,10 +4127,8 @@ export default function CatalogPage() {
                   หมวดหมู่ยังจัดการผ่าน Visible Products เท่านั้น
                 </p>
               </div>
-
-
-
-            </div>
+              </div>
+            </details>
 
 
 
@@ -4158,7 +4138,7 @@ export default function CatalogPage() {
 
               <span className="text-sm font-semibold">
 
-                เลือก Master Price
+                เลือกไฟล์ Price Book
 
               </span>
 
@@ -4210,7 +4190,7 @@ export default function CatalogPage() {
 
               <div className="mt-5 bg-gray-50 rounded-xl p-4">
 
-                กำลังอ่าน Master Price...
+                กำลังอ่าน Price Book...
 
               </div>
 
@@ -4972,7 +4952,7 @@ export default function CatalogPage() {
 
                     ? "กำลังนำเข้า..."
 
-                    : "ยืนยันการนำเข้า Product Master"}
+                    : "ยืนยันการนำเข้า Price Book"}
 
                 </button>
 
@@ -5057,9 +5037,12 @@ export default function CatalogPage() {
 
 
 
+        {/* 2. SPECIAL PRICES */}
+        <SpecialPriceImportSection />
+
         {/* ================================================= */}
 
-        {/* 2. VISIBLE SKU */}
+        {/* 3. VISIBLE PRODUCTS */}
 
         {/* ================================================= */}
 
@@ -5073,12 +5056,12 @@ export default function CatalogPage() {
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex min-w-0 items-start gap-4">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#007F80] font-bold text-white">
-                  2
+                  3
                 </div>
                 <div className="min-w-0">
-                  <h2 className="text-lg font-bold text-[#273C45]">สินค้าที่แสดงให้ลูกค้า</h2>
+                  <h2 className="text-lg font-bold text-[#273C45]">Visible Products</h2>
                   <p className="mt-1 text-sm text-gray-500">
-                    อัปโหลด Excel หรือ CSV ที่มี SKU, Sales และชื่อแผนกภาษาไทย ระบบจะเก็บชื่อแผนกตามไฟล์โดยตรงโดยไม่แปลอีกครั้ง
+                    จัดการรายการสินค้าที่ลูกค้ามองเห็น
                   </p>
                 </div>
               </div>
@@ -5107,15 +5090,13 @@ export default function CatalogPage() {
               <span className="text-xs text-[#718891]">ตรวจตัวอย่างก่อนยืนยัน</span>
             </div>
 
-            <div className="mb-6 rounded-xl border border-[#E3EEEE] bg-[#F8FBFB] p-4 text-sm">
-
-              <p className="font-semibold">
-
-                รูปแบบที่ต้องการ
-
-              </p>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-3 text-gray-600">
+            <details className="mb-3 rounded-xl border border-[#E3EEEE] bg-[#F8FBFB]">
+              <summary className="cursor-pointer rounded-xl px-4 py-3 text-sm font-bold text-[#007F80] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#00A6A6]">
+                วิธีอัปโหลดและรูปแบบไฟล์
+              </summary>
+              <div className="px-4 pb-4 text-sm">
+                <p className="text-xs leading-5 text-gray-600">อัปโหลด Excel หรือ CSV ที่มี SKU, Sales และชื่อแผนกภาษาไทย ระบบจะเก็บชื่อแผนกตามไฟล์โดยตรงโดยไม่แปลอีกครั้ง</p>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-3 text-gray-600">
 
                 <span>SKU</span>
 
@@ -5130,8 +5111,8 @@ export default function CatalogPage() {
                 ตัวอย่างชื่อแผนก: ผักและผลไม้, เนื้อสัตว์และอาหารทะเล, อาหารแช่แข็ง, ของใช้ส่วนบุคคล
 
               </p>
-
-            </div>
+              </div>
+            </details>
 
 
 
@@ -6462,7 +6443,7 @@ export default function CatalogPage() {
 
         {/* ================================================= */}
 
-        {/* 3. PICTURE MASTER */}
+        {/* 4. PRODUCT PICTURES */}
 
         {/* ================================================= */}
 
@@ -6564,7 +6545,6 @@ export default function CatalogPage() {
 
         </div>
 
-        <SpecialPriceImportSection />
 
         </div>
       </div>
