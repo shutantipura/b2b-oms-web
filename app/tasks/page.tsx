@@ -17,6 +17,7 @@ import Link from "next/link";
 
 
 import { supabase } from "../../lib/supabase";
+import OutOfStockControl from "../../components/OutOfStockControl";
 import { getOrderDeliveryUrgency, type DeliveryUrgency } from "../../lib/deliveryRules";
 import { formatActiveTaskDuration } from "../../lib/taskElapsed";
 import { calculatePickedOrderEstimate, calculateStockCheckedOrderEstimate } from "../../lib/taskPickedEstimate";
@@ -1614,6 +1615,10 @@ export default function TasksPage() {
 
                   {expanded && (
                     <>
+                  {(group.stage === "confirmation" || group.stage === "picking") &&
+                    (canWork || currentStaff?.account_type === "manager") && (
+                      <OutOfStockControl className="m-3 sm:m-4" />
+                    )}
 
                   {/* NO ORDERS */}
 

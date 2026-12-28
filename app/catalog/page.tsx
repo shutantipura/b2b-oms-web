@@ -4060,7 +4060,7 @@ export default function CatalogPage() {
 
                 <p className="text-sm text-gray-500 mt-1">
 
-                  จัดการสินค้าหมดชั่วคราว (Out of Stock) ราคา และต้นทุนราย SKU
+                  จัดการราคาและต้นทุนราย SKU
 
                 </p>
 
@@ -4079,8 +4079,8 @@ export default function CatalogPage() {
 
 
           <div className="p-4 sm:p-5">
-            {/* Always-visible manual SKU controls, including Out of Stock. */}
-            <div id="catalog-master-availability" className="scroll-mt-24">
+            {/* Manual price and cost adjustment. */}
+            <div id="catalog-master-price-editor" className="scroll-mt-24">
               <ManualMasterPriceEditor
                 disabled={readingMaster || importingMaster || resettingProducts}
                 refreshToken={masterAdjustRevision}

@@ -19,6 +19,7 @@ import {
   supabase,
 } from "../../../../lib/supabase";
 import DeliverySchedule from "../../../../components/DeliverySchedule";
+import OutOfStockControl from "../../../../components/OutOfStockControl";
 import ShortageCallReminder from "../../../../components/ShortageCallReminder";
 import { confirmationCallShortages } from "../../../../lib/shortageCallReminder";
 import { preserveOrderQuantityDrafts } from "../../../../lib/orderQuantityDrafts";
@@ -820,6 +821,8 @@ export default function ConfirmationPage() {
             ปล่อยงาน
           </button>
         </div>
+
+        <OutOfStockControl className="mb-4" />
 
         <section className="bg-white border rounded-2xl p-6 mb-6">
           <h2 className="text-lg font-bold mb-4">

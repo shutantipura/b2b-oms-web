@@ -1,3 +1,4 @@
+import { isCustomerOutOfStock } from "@/lib/customerAvailability";
 import { loadAuthorizedLineCustomerLinks } from "@/lib/server/lineCustomerAccess";
 import {
 
@@ -2926,12 +2927,12 @@ export async function POST(
 
 
 
-    // Manager availability applies consistently to search, favourites, and cart.
+    // Temporary availability applies consistently to search, favourites, and cart.
     const outOfStockIds = new Set<string>();
     if (allProductIds.length > 0) {
       const { data: availabilityRows, error: availabilityError } =
         await supabaseAdmin.from("products")
-          .select("id, is_customer_out_of_stock")
+          .select("id, is_customer_out_of_stock, customer_out_of_stock_until")
           .in("id", allProductIds);
       if (availabilityError) {
         return NextResponse.json(
@@ -2940,7 +2941,7 @@ export async function POST(
         );
       }
       for (const row of availabilityRows ?? []) {
-        if (row.is_customer_out_of_stock) outOfStockIds.add(row.id);
+        if (isCustomerOutOfStock(row)) outOfStockIds.add(row.id);
       }
     }
 

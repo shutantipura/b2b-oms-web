@@ -19,6 +19,7 @@ import {
   supabase,
 } from "../../../../lib/supabase";
 import DeliverySchedule from "../../../../components/DeliverySchedule";
+import OutOfStockControl from "../../../../components/OutOfStockControl";
 import ShortageCallReminder from "../../../../components/ShortageCallReminder";
 import { pickingCallShortages } from "../../../../lib/shortageCallReminder";
 import { preserveOrderQuantityDrafts } from "../../../../lib/orderQuantityDrafts";
@@ -1057,6 +1058,8 @@ export default function PickingPage() {
             ปล่อยงาน
           </button>
         </div>
+
+        <OutOfStockControl className="mb-4" />
 
         {mergeAddedQuantities !== null && (
           <div role="status" className="mb-6 rounded-2xl border-2 border-[#FFB74D] bg-[#FFF3E0] p-4 text-[#894600]">

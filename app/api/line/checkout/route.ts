@@ -1,3 +1,4 @@
+import { isCustomerOutOfStock } from "@/lib/customerAvailability";
 import { loadAuthorizedLineCustomerLinks } from "@/lib/server/lineCustomerAccess";
 import { createHash } from "node:crypto";
 import {
@@ -79,6 +80,7 @@ type CustomerLinkRow = {
 
 type ProductRow = {
   is_customer_out_of_stock: boolean;
+  customer_out_of_stock_until: string | null;
   id: string;
   sku: string;
   product_name: string;
@@ -426,7 +428,8 @@ async function buildCart(
         product_name,
         unit,
         normal_price,
-        is_customer_out_of_stock
+        is_customer_out_of_stock,
+        customer_out_of_stock_until
       `)
       .eq(
         "is_active",
@@ -463,7 +466,7 @@ async function buildCart(
     );
   }
 
-  const unavailable = products.filter(product => product.is_customer_out_of_stock);
+  const unavailable = products.filter(product => isCustomerOutOfStock(product));
   if (unavailable.length > 0) {
     throw new Error(
       "สินค้าหมดชั่วคราว กรุณากลับไปนำออกจากตะกร้า: " +
