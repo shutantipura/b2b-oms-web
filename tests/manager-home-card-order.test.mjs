@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 
 const source = readFileSync(new URL("../app/login/page.tsx", import.meta.url), "utf8");
 
-test("Manager home navigation prioritizes everyday work while keeping all cards", () => {
+test("Manager home navigation prioritizes everyday work while grouping employee and device management", () => {
   const match = source.match(/const MANAGER_NAVIGATION: NavigationItem\[\] = \[([\s\S]*?)\n\];/);
   assert.ok(match, "Manager navigation must be defined");
   const hrefs = [...match[1].matchAll(/href: "([^"]+)"/g)].map(item => item[1]);
@@ -18,7 +18,6 @@ test("Manager home navigation prioritizes everyday work while keeping all cards"
     "/salesman/reviews",
     "/kpi",
     "/staff",
-    "/terminals",
   ]);
   assert.match(source, /const STAFF_NAVIGATION = MANAGER_NAVIGATION.slice\(0, 2\)/);
   assert.match(source, /navigation.filter\(\(item\) => item.href === "\/orders"\)/);

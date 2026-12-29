@@ -37,8 +37,7 @@ const MANAGER_NAVIGATION: NavigationItem[] = [
   { name: "จัดการสต็อก", href: "/stock-management", description: "ดาวน์โหลดรายงานปริมาณขายสินค้า 14 วัน" },
   { name: "ตรวจสอบฝ่ายขาย", href: "/salesman/reviews", description: "ยืนยันหรือคืนข้อมูลลูกค้า และอนุมัติราคาพิเศษ GP ≤7%" },
   { name: "KPI", href: "/kpi", description: "ติดตามผลการดำเนินงาน" },
-  { name: "พนักงาน", href: "/staff", description: "จัดการบทบาทพนักงาน สิทธิ์งาน และอนุมัติบัญชี LINE ใหม่" },
-  { name: "อุปกรณ์หน้าร้าน", href: "/terminals", description: "ลงทะเบียนอุปกรณ์ จัดการบัญชี และดูสถานะ" },
+  { name: "พนักงาน", href: "/staff", description: "จัดการพนักงาน อนุมัติบัญชี LINE และอุปกรณ์หน้าร้าน" },
 ];
 
 const STAFF_NAVIGATION = MANAGER_NAVIGATION.slice(0, 2);

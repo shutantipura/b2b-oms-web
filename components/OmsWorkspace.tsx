@@ -94,7 +94,7 @@ function isNavActive(pathname: string, href: string) {
   return matchesRoute(pathname, href)
     || (href === "/staff" && matchesRoute(pathname, "/staff-access"))
     || (href === "/customers" && matchesRoute(pathname, "/customer-line-access"))
-    || (href === "/staff" && matchesRoute(pathname, "/line-access"));
+    || (href === "/staff" && ["/line-access", "/terminals", "/device-accounts", "/alarm-stations"].some(root => matchesRoute(pathname, root)));
 }
 
 function OmsMobileNav({ pathname, dedicatedTerminal }: { pathname: string; dedicatedTerminal: boolean }) {

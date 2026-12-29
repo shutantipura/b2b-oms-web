@@ -5,6 +5,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import LotusLoading from "@/components/LotusLoading";
 import CustomerRegistryTabs from "@/components/CustomerRegistryTabs";
+import StaffRegistryTabs from "@/components/StaffRegistryTabs";
 import { belongsToLineDirectory, type LineDirectory } from "@/lib/lineAccountDirectory";
 
 type Role = "manager" | "salesman" | "staff" | "customer";
@@ -151,12 +152,7 @@ export default function LineAccountEditor({ directory, initialAccountId = "" }: 
   return <main className="min-h-screen bg-[#F3F8F7] px-3 pb-24 pt-5 text-[#184D43] sm:px-6">
     <div className="mx-auto max-w-5xl space-y-4">
       {directory==="customer"&&<CustomerRegistryTabs active="line-accounts" isManager={!loadFailed}/>}
-      {directory!=="customer"&&<nav aria-label="จัดการพนักงาน" className="grid grid-cols-2 gap-1 rounded-xl border border-[#D6E8E0] bg-white p-1">
-        <Link href="/staff" aria-current={directory==="employee"?"page":undefined}
-          className={`rounded-lg px-2 py-2.5 text-center text-sm font-black ${directory==="employee"?"bg-[#02B0AF] text-white":"text-[#008F8D]"}`}>พนักงาน</Link>
-        <Link href="/staff/line-pending" aria-current={directory==="unassigned"?"page":undefined}
-          className={`rounded-lg px-2 py-2.5 text-center text-sm font-black ${directory==="unassigned"?"bg-[#02B0AF] text-white":"text-[#008F8D]"}`}>บัญชีรออนุมัติ {pendingCount>0&&`(${pendingCount})`}</Link>
-      </nav>}
+      {directory!=="customer"&&<StaffRegistryTabs active={directory} pendingCount={pendingCount}/>}
       <header className="rounded-2xl border border-[#CEE7DF] bg-white p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
