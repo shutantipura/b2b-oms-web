@@ -4,6 +4,7 @@ import {useCallback,useEffect,useMemo,useState,type FormEvent} from "react";
 import Link from "next/link";
 import {supabase} from "@/lib/supabase";
 import ShopAnalytics from "./ShopAnalytics";
+import CustomerRegistryTabs from "@/components/CustomerRegistryTabs";
 
 type CV={id:string;cv_number:string;status:string};
 type LinkedLine={id:string;name:string};
@@ -50,6 +51,7 @@ function fields(shop:Shop):EditFields{
 export default function ShopsPage(){
   const [shops,setShops]=useState<Shop[]>([]),[cvs,setCVs]=useState<CV[]>([]);
   const [owners,setOwners]=useState<LineCustomer[]>([]);
+  const [isManager,setIsManager]=useState(false);
   const [search,setSearch]=useState(""),[expanded,setExpanded]=useState<string|null>(null);
   const [editing,setEditing]=useState<string|null>(null);
   const [analyticsShop,setAnalyticsShop]=useState<{id:string;name:string}|null>(null);
@@ -62,7 +64,7 @@ export default function ShopsPage(){
   const reload=useCallback(async()=>{
     try{
       const data=await api();
-      setShops(data.shops??[]);setCVs(data.approvedCV??[]);setOwners(data.customers??[]);
+      setShops(data.shops??[]);setCVs(data.approvedCV??[]);setOwners(data.customers??[]);setIsManager(Boolean(data.isManager));
     }catch(error){setMessage(error instanceof Error?error.message:"โหลดข้อมูลร้านค้าไม่สำเร็จ");}
     finally{setLoading(false);}
   },[]);
@@ -105,16 +107,13 @@ export default function ShopsPage(){
     shop.cvAccount?.status==="approved"?"เชื่อม CV แล้ว":shop.cvAccount?"CV ระงับ":"ไม่มี CV";
 
   return <main className="min-h-screen bg-[#F3F8F7] px-3 py-5 pb-28 text-[#17453F] sm:px-6">
-    <div className="mx-auto max-w-4xl space-y-4">
+    <div className="mx-auto max-w-5xl space-y-4">
+      <CustomerRegistryTabs active="shops" isManager={isManager}/>
       <header className="rounded-2xl border border-[#CEE7DF] bg-white p-4 sm:p-5">
         <Link href="/login" className="text-sm font-bold text-[#008F8D]">← กลับหน้าหลัก</Link>
         <h1 className="mt-3 text-2xl font-black">ร้านค้า</h1>
         <p className="mt-1 text-sm text-[#718A80]">ค้นหาและจัดการร้านค้า · แตะรายการเพื่อดูรายละเอียด</p>
       </header>
-      <nav className="grid grid-cols-2 gap-1 rounded-xl bg-white p-1">
-        <Link href="/customers/shops" aria-current="page" className="rounded-lg bg-[#02B0AF] p-3 text-center text-sm font-black text-white">ร้านค้า</Link>
-        <Link href="/customers/cv-accounts" className="rounded-lg p-3 text-center text-sm font-black text-[#008F8D]">บัญชี CV</Link>
-      </nav>
       {message&&<p role="status" className="rounded-xl border border-[#C5E7DB] bg-white p-3 text-sm">{message}</p>}
       <div className="flex items-center justify-between gap-2">
         <span className="font-bold">{loading?"กำลังโหลด...":`${shops.length} ร้านค้า`}</span>
@@ -252,8 +251,13 @@ export default function ShopsPage(){
                   </select>
                 </label>
               </div>
-              <p className="mt-2 text-xs text-[#789388]">บัญชี LINE ลูกค้าที่เชื่อมแล้ว: {shop.lineAccounts.length?
-                shop.lineAccounts.map(a=>a.name).join(", "):"ไม่มี"}</p>
+              <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-[#789388]">
+                <span>บัญชี LINE ลูกค้าที่เชื่อมแล้ว:</span>
+                {shop.lineAccounts.length?shop.lineAccounts.map(account=>isManager?
+                  <Link key={account.id} href={`/customers/line-accounts?account=${encodeURIComponent(account.id)}`}
+                    title="จัดการสิทธิ์ร้านของบัญชี LINE นี้" className="rounded-md bg-[#EAF8F5] px-2 py-1 font-bold text-[#008F8D]">{account.name} ↗</Link>:
+                  <span key={account.id}>{account.name}</span>):<span>ไม่มี</span>}
+              </div>
               <Link href={`/customers/${encodeURIComponent(shop.customer_code)}`}
                 className="mt-3 inline-flex min-h-10 items-center rounded-xl bg-[#EAF8F5] px-4 text-xs font-bold text-[#008F8D]">
                 ประวัติคำสั่งซื้อและข้อมูลเพิ่มเติม

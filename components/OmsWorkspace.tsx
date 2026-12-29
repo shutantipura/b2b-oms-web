@@ -59,7 +59,6 @@ const MANAGER_NAV: NavItem[] = [
   { href: "/kpi", label: "KPI", icon: "kpi" },
   { href: "/customers", label: "ลูกค้า", icon: "customers" },
   { href: "/staff", label: "พนักงาน", icon: "staff" },
-  { href: "/line-access", label: "สิทธิ์ LINE", icon: "line" },
   { href: "/catalog", label: "สินค้าและราคา", icon: "catalog" },
   { href: "/stock-management", label: "จัดการสต็อก", icon: "stock" },
 ];
@@ -94,10 +93,8 @@ function matchesRoute(pathname: string, root: string) {
 function isNavActive(pathname: string, href: string) {
   return matchesRoute(pathname, href)
     || (href === "/staff" && matchesRoute(pathname, "/staff-access"))
-    || (href === "/line-access" && (
-      matchesRoute(pathname, "/customer-line-access")
-      || matchesRoute(pathname, "/staff-access")
-    ));
+    || (href === "/customers" && matchesRoute(pathname, "/customer-line-access"))
+    || (href === "/staff" && matchesRoute(pathname, "/line-access"));
 }
 
 function OmsMobileNav({ pathname, dedicatedTerminal }: { pathname: string; dedicatedTerminal: boolean }) {
@@ -202,12 +199,7 @@ export default function OmsWorkspace({ children }: { children: ReactNode }) {
             </div>
             <nav className="oms-nav" aria-label="เมนูจัดการ OMS">
               {navItems.map((item) => {
-                const active = matchesRoute(pathname, item.href)
-                  || (item.href === "/staff" && matchesRoute(pathname, "/staff-access"))
-                  || (item.href === "/line-access" && (
-                    matchesRoute(pathname, "/customer-line-access")
-                    || matchesRoute(pathname, "/staff-access")
-                  ));
+                const active = isNavActive(pathname, item.href);
                 return (
                   <Link
                     key={item.href}

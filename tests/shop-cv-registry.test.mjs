@@ -8,6 +8,7 @@ const shop=read("app/api/customer-registry/shops/route.ts");
 const cv=read("app/api/customer-registry/cv-accounts/route.ts");
 const upload=read("app/api/customer-registry/cv-accounts/upload/route.ts");
 const shopUI=read("app/customers/shops/page.tsx");
+const tabs=read("components/CustomerRegistryTabs.tsx");
 const analytics=read("app/api/customer-registry/shops/analytics/route.ts");
 const analyticsUI=read("app/customers/shops/ShopAnalytics.tsx");
 const cvUI=read("app/customers/cv-accounts/page.tsx");
@@ -21,8 +22,10 @@ test("Customers menu opens Shops list; Shop and CV tabs remain for Manager and S
   assert.match(manager,/redirect\("\/customers\/shops"\)/);
   assert.match(salesman,/href="\/customers\/shops"/);
   assert.match(salesman,/href="\/customers\/cv-accounts"/);
-  assert.match(shopUI,/href="\/customers\/shops"/);
-  assert.match(shopUI,/href="\/customers\/cv-accounts"/);
+  assert.match(shopUI,/CustomerRegistryTabs active="shops"/);
+  assert.match(cvUI,/CustomerRegistryTabs active="cv-accounts"/);
+  assert.match(tabs,/id: "shops"/);
+  assert.match(tabs,/id: "cv-accounts"/);
   assert.match(shopUI,/ร้านค้า/);
   assert.match(cvUI,/บัญชี CV/);
 });
@@ -152,7 +155,9 @@ test("shop list stays compact on mobile without hiding CV, customer LINE status 
   assert.match(shopUI,/h-10 shrink-0 items-center justify-center gap-1 rounded-lg/);
   assert.match(shopUI,/onClick=\{\(\)=>setAnalyticsShop/);
   assert.doesNotMatch(shopUI,/min-h-\[84px\]/);
-  assert.doesNotMatch(shopUI,/flex-wrap items-center gap-1\.5/);
+  // Only the collapsed shop row must avoid wrapping; linked-account chips in expanded details may wrap.
+  const collapsedRow=shopUI.slice(shopUI.indexOf("return <article key={shop.id}"),shopUI.indexOf("{open&&"));
+  assert.doesNotMatch(collapsedRow,/flex-wrap items-center gap-1\.5/);
 });
 
 test("customer analytics periods include rolling week, rolling month and entire OMS history",()=>{

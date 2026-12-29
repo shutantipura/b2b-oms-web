@@ -3,6 +3,7 @@
 import {useCallback,useEffect,useMemo,useState} from "react";
 import Link from "next/link";
 import {supabase} from "@/lib/supabase";
+import CustomerRegistryTabs from "@/components/CustomerRegistryTabs";
 
 type CV={id:string;cv_number:string;status:string;legacy_import:boolean;
   shop_photos:string[];id_card_path:string|null;registration_photos:string[];
@@ -104,16 +105,13 @@ export default function CVAccountsPage(){
   };
   return <main className="min-h-screen bg-[#F3F8F7] px-3 py-5 text-[#17453F] sm:px-6">
     <div className="mx-auto max-w-5xl space-y-4">
+      <CustomerRegistryTabs active="cv-accounts" isManager={isManager}/>
       <header className="rounded-2xl border border-[#CEE7DF] bg-white p-5">
         <Link href="/login" className="text-sm font-bold text-[#008F8D]">← กลับหน้าหลัก</Link>
         <p className="mt-4 text-xs font-bold tracking-wider text-[#008F8D]">LOTUS’S B2B · CUSTOMERS</p>
         <h1 className="mt-1 text-2xl font-black">บัญชี CV</h1>
         <p className="mt-2 text-sm text-[#718A80]">เลข CV 10 หลัก · Manager ต้องอนุมัติบัญชีใหม่และการแก้ไขรูปทุกครั้ง · Manager ระงับบัญชีได้</p>
       </header>
-      <nav className="grid grid-cols-2 gap-2 rounded-xl bg-white p-1">
-        <Link href="/customers/shops" className="rounded-lg px-3 py-3 text-center text-sm font-black text-[#008F8D]">ร้านค้า</Link>
-        <Link href="/customers/cv-accounts" aria-current="page" className="rounded-lg bg-[#02B0AF] px-3 py-3 text-center text-sm font-black text-white">บัญชี CV</Link>
-      </nav>
       {message&&<p role="status" className="rounded-xl border border-[#C5E7DB] bg-white p-3 text-sm">{message}</p>}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-bold">{accounts.length} บัญชี CV · คำขอรออนุมัติ {pending.length}</p>

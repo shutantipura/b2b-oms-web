@@ -14,8 +14,8 @@ const migration = read("../sql/2026-11-13_salesman_role_prototype.sql");
 test("salesman is a separate staff account type, editable by managers", () => {
   assert.match(admin, /type AccountType =[\s\S]*?\| "salesman"/);
   assert.match(admin, /value === "salesman"/);
-  assert.match(staff, /redirect/);
-  const lineAccess = read("../app/line-access/page.tsx");
+  assert.match(staff, /directory="employee"/);
+  const lineAccess = read("../components/LineAccountEditor.tsx");
   assert.match(lineAccess, /id:"salesman"/);
   assert.match(lineAccess, /selectedRole==="staff"/);
 });

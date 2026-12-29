@@ -11,7 +11,7 @@ const validMap = (value: string) => {
 
 export async function GET(request: NextRequest) {
   try {
-    const { admin } = await requireSalesRole(request, ["manager","salesman"]);
+    const { admin, staff } = await requireSalesRole(request, ["manager","salesman"]);
     const [shops, accounts, owners, links] = await Promise.all([
       admin.from("customers").select("id,customer_code,customer_name,contact_name,phone,has_no_cv,is_active,cv_account_id,delivery_map_url,delivery_map_url_2,delivery_location_1_name,delivery_location_2_name,delivery_address,customer_type,rider_note,notes,created_at")
         .order("customer_name", { ascending: true }).limit(2000),
@@ -40,6 +40,7 @@ export async function GET(request: NextRequest) {
         lineLinked: (linkedByShop.get(shop.id)?.length ?? 0) > 0,
       })),
       approvedCV: (accounts.data??[]).filter(c=>c.status==="approved"), customers: owners.data ?? [],
+      isManager: staff.account_type==="manager",
     },{ headers: {"Cache-Control":"no-store"}});
   } catch (error) { return salesApiError(error); }
 }

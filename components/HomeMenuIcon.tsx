@@ -36,7 +36,7 @@ const icons: Record<string, ReactNode> = {
   "/kpi": <>
     <path d="M3 3v18h18M7 17v-5M12 17V8M17 17V5" />
   </>,
-  "/line-access": <>
+  "/staff": <>
     <path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-4Z" />
     <path d="m8.5 12 2.3 2.3L16 9" />
   </>,

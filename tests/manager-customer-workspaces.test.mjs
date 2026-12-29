@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 
 const home = readFileSync("app/miniapp/page.tsx", "utf8");
 const managerMenu = readFileSync("app/login/page.tsx", "utf8");
-const accessPage = readFileSync("app/line-access/page.tsx", "utf8");
+const accessPage = readFileSync("components/LineAccountEditor.tsx", "utf8");
 const authorization = readFileSync("lib/server/lineCustomerAccess.ts", "utf8");
 const customerApi = readFileSync("app/api/line/customer/route.ts", "utf8");
 const checkoutApi = readFileSync("app/api/line/checkout/route.ts", "utf8");

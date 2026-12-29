@@ -2,7 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const read = path=>readFileSync(new URL(path,import.meta.url),"utf8");
-const ui=read("../app/line-access/page.tsx");
+const ui=read("../components/LineAccountEditor.tsx");
+const tabs=read("../components/CustomerRegistryTabs.tsx");
+const nav=read("../components/OmsWorkspace.tsx");
+const customer=read("../app/customers/line-accounts/page.tsx");
+const pending=read("../app/staff/line-pending/page.tsx");
+import { belongsToLineDirectory } from "../lib/lineAccountDirectory.ts";
 const sql=read("../sql/unified_line_role_onboarding.sql");
 const home=read("../app/login/page.tsx");
 const staff=read("../app/staff/page.tsx");
@@ -10,18 +15,47 @@ const staffSession=read("../app/api/line/staff-session/route.ts");
 const lineCustomer=read("../app/api/line/customer/route.ts");
 const access=read("../lib/server/lineCustomerAccess.ts");
 
-test("LINE authorization is the sole onboarding menu; old staff page redirects",()=>{
- assert.doesNotMatch(home, /href: "\/staff"/);
- assert.match(home, /href: "\/line-access"/);
- assert.match(staff, /redirect\("\/line-access"\)/);
+test("Customers and Staff use the same LINE editor with distinct directories and a single approval queue",()=>{
+ assert.match(home, /href: "\/staff"/);
+ assert.doesNotMatch(home, /href: "\/line-access"/);
+ assert.doesNotMatch(nav, /\{ href: "\/line-access"/);
+ assert.match(staff, /directory="employee"/);
+ assert.match(customer, /directory="customer"/);
+ assert.match(pending, /directory="unassigned"/);
+ assert.match(tabs, /id: "line-accounts"/);
+ assert.match(ui, /href="\/staff\/line-pending"/);
  assert.match(ui, /get_line_roles_admin/);
  assert.match(ui, /set_line_account_role/);
+ assert.match(ui, /belongsToLineDirectory\(u.role,directory\)/);
  assert.doesNotMatch(ui, /set_line_staff_access|set_line_customer_access|set_line_all_customer_access/);
 });
-test("all legacy staff and customer access management URLs redirect to unified LINE authorization",()=>{
- for(const path of ["../app/staff/page.tsx","../app/staff-access/page.tsx","../app/customer-line-access/page.tsx"]){
-   assert.match(read(path),/redirect\("\/line-access"\)/);
+test("each saved role belongs to exactly one directory, including unassigned accounts",()=>{
+ for (const [role,expected] of [[null,"unassigned"],["customer","customer"],["manager","employee"],["staff","employee"],["salesman","employee"],["accountant","employee"]]) {
+   assert.deepEqual(["customer","employee","unassigned"].filter(directory=>belongsToLineDirectory(role,directory)),[expected]);
  }
+});
+test("legacy LINE access URLs redirect to their replacement directories",()=>{
+ for(const [path,destination] of [
+   ["../app/line-access/page.tsx","/staff/line-pending"],
+   ["../app/staff-access/page.tsx","/staff"],
+   ["../app/customer-line-access/page.tsx","/customers/line-accounts"],
+ ]){
+   assert.ok(read(path).includes('redirect("'+destination+'")'));
+ }
+});
+test("the customer LINE tab and account shortcuts remain Manager-only",()=>{
+ const shops=read("../app/customers/shops/page.tsx");
+ const cv=read("../app/customers/cv-accounts/page.tsx");
+ const api=read("../app/api/customer-registry/shops/route.ts");
+ assert.match(shops,/active="shops" isManager=\{isManager\}/);
+ assert.match(cv,/active="cv-accounts" isManager=\{isManager\}/);
+ assert.match(tabs,/tab.id !== "line-accounts" \|\| isManager/);
+ assert.match(api,/isManager: staff.account_type==="manager"/);
+ assert.match(shops,/shop.lineAccounts.map\(account=>isManager\?/);
+ assert.match(customer,/initialAccountId=\{accountId\}/);
+ assert.match(ui,/focusedAccountId&&u.id!==focusedAccountId/);
+ assert.match(ui,/\[initialAccountId\]:true/);
+ assert.match(sql,/IF NOT public.is_current_manager\(\) THEN RAISE EXCEPTION 'Manager authorization required'/);
 });
 test("LINE activation/deactivation remains available without deleting history",()=>{
  assert.match(ui,/async function setLineActive/);

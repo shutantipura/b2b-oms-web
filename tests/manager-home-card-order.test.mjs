@@ -17,7 +17,7 @@ test("Manager home navigation prioritizes everyday work while keeping all cards"
     "/stock-management",
     "/salesman/reviews",
     "/kpi",
-    "/line-access",
+    "/staff",
     "/terminals",
   ]);
   assert.match(source, /const STAFF_NAVIGATION = MANAGER_NAVIGATION.slice\(0, 2\)/);

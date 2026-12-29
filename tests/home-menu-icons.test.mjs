@@ -8,7 +8,7 @@ const icon = readFileSync("components/HomeMenuIcon.tsx", "utf8");
 test("All role shortcuts get a meaningful decorative icon without altering their routes", () => {
   const hrefs = [
     "/tasks", "/orders", "/miniapp?portal=customer", "/customers", "/catalog",
-    "/stock-management", "/salesman/reviews", "/kpi", "/line-access", "/terminals",
+    "/stock-management", "/salesman/reviews", "/kpi", "/staff", "/terminals",
     "/salesman", "/miniapp?portal=accountant",
   ];
   for (const href of hrefs) {
