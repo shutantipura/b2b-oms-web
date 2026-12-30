@@ -13,12 +13,13 @@ test("Manager home navigation prioritizes everyday work while grouping employee 
     "/orders",
     "/miniapp?portal=customer",
     "/customers",
+    "/staff",
     "/catalog",
     "/stock-management",
-    "/salesman/reviews",
     "/kpi",
-    "/staff",
+    "/salesman/reviews",
   ]);
+  assert.match(source, /isManager \? "grid grid-cols-2 gap-3" : shortcuts.length/);
   assert.match(source, /const STAFF_NAVIGATION = MANAGER_NAVIGATION.slice\(0, 2\)/);
   assert.match(source, /navigation.filter\(\(item\) => item.href === "\/orders"\)/);
   assert.match(source, /oms-dashboard-tile group relative flex min-h-\[130px\]/);

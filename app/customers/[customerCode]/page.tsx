@@ -218,13 +218,6 @@ export default function CustomerDetailPage() {
 
 
 
-  const [customerCodeInput, setCustomerCodeInput] =
-
-    useState("");
-  const [noCv, setNoCv] = useState(false);
-
-
-
   const [customerName, setCustomerName] =
 
     useState("");
@@ -376,8 +369,6 @@ export default function CustomerDetailPage() {
 
 
     setCustomer(loadedCustomer);
-    setCustomerCodeInput(loadedCustomer.customer_code);
-    setNoCv(Boolean(loadedCustomer.has_no_cv));
 
 
 
@@ -708,56 +699,6 @@ export default function CustomerDetailPage() {
 
 
 
-    const nextCustomerCode = noCv
-      ? customer.customer_code
-      : customerCodeInput.trim().toUpperCase();
-
-
-
-    const codeChanged =
-
-      nextCustomerCode !==
-
-      customer.customer_code;
-
-
-
-    if (!noCv && !nextCustomerCode) {
-
-      setMessage(
-
-        "กรุณากรอกเลข CV"
-
-      );
-
-      return;
-
-    }
-
-
-
-    // The legacy ABC test account may remain C001.
-
-    // CV is required when switching back from a No CV account.
-    if (
-      !noCv &&
-      (codeChanged || customer.has_no_cv) &&
-      nextCustomerCode !== "C001" &&
-      !/^\d{10}$/.test(nextCustomerCode)
-    ) {
-
-      setMessage(
-
-        "เลข CV ต้องเป็นตัวเลข 10 หลัก"
-
-      );
-
-      return;
-
-    }
-
-
-
     if (!customerName.trim()) {
 
       setMessage(
@@ -840,91 +781,13 @@ export default function CustomerDetailPage() {
 
 
 
-    if (codeChanged) {
-
-      const {
-
-        data: duplicateCustomer,
-
-        error: duplicateError,
-
-      } = await supabase
-
-        .from("customers")
-
-        .select("id")
-
-        .eq(
-
-          "customer_code",
-
-          nextCustomerCode
-
-        )
-
-        .neq(
-
-          "id",
-
-          customer.id
-
-        )
-
-        .limit(1)
-
-        .maybeSingle();
-
-
-
-      if (duplicateError) {
-
-        setMessage(
-
-          "ไม่สามารถตรวจสอบเลข CV ได้: " +
-
-            duplicateError.message
-
-        );
-
-        setSaving(false);
-
-        return;
-
-      }
-
-
-
-      if (duplicateCustomer) {
-
-        setMessage(
-
-          "เลข CV นี้ถูกใช้โดยลูกค้ารายอื่นแล้ว"
-
-        );
-
-        setSaving(false);
-
-        return;
-
-      }
-
-    }
-
-
-
-    const { error } =
+    const { data: updatedCustomer, error } =
 
       await supabase
 
         .from("customers")
 
         .update({
-
-          customer_code:
-
-            nextCustomerCode,
-
-          has_no_cv: noCv,
 
           customer_name:
 
@@ -981,7 +844,9 @@ export default function CustomerDetailPage() {
 
           customer.id
 
-        );
+        )
+        .select("customer_code")
+        .single();
 
 
 
@@ -1011,19 +876,10 @@ export default function CustomerDetailPage() {
 
 
 
-    if (codeChanged) {
-
-      router.replace(
-
-        `/customers/${nextCustomerCode}`
-
-      );
-
+    if (updatedCustomer?.customer_code && updatedCustomer.customer_code !== customer.customer_code) {
+      router.replace(`/customers/${encodeURIComponent(updatedCustomer.customer_code)}`);
       return;
-
     }
-
-
 
     await loadCustomer();
 
@@ -1527,7 +1383,7 @@ export default function CustomerDetailPage() {
             <div className="grid md:grid-cols-2 gap-5">
 
               <div className="md:col-span-2 rounded-xl bg-[#EDF9F6] p-4 text-sm">
-                <p className="font-black">เลข CV เป็นบัญชีแยกจากร้านค้า</p>
+                <p className="font-black">รหัสร้าน OMS ตรงกับเลข CV ที่เชื่อมไว้</p>
                 <p className="mt-1 text-[#668277]">เชื่อมบัญชี CV ในเมนูร้านค้า · การแก้ไขเอกสาร CV ต้องรอ Manager อนุมัติ</p>
                 <Link href="/customers/shops" className="mt-2 inline-block font-bold text-[#008F8D]">ไปยังร้านค้า / บัญชี CV</Link>
               </div>
@@ -1648,7 +1504,7 @@ export default function CustomerDetailPage() {
 
                 <label className="block text-sm font-medium mb-2">
 
-                  {noCv ? "ชื่อผู้ติดต่อหลัก" : "ชื่อลูกค้า CV"}
+                  {customer.has_no_cv ? "ชื่อผู้ติดต่อหลัก" : "ชื่อลูกค้า CV"}
 
                 </label>
 
@@ -1793,16 +1649,6 @@ export default function CustomerDetailPage() {
                   onClick={() => {
 
                     setEditing(false);
-                    setNoCv(customer.has_no_cv);
-
-                    setCustomerCodeInput(
-
-                      customer.customer_code
-
-                    );
-
-
-
                     setCustomerName(
 
                       customer.customer_name

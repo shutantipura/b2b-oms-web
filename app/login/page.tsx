@@ -33,11 +33,11 @@ const MANAGER_NAVIGATION: NavigationItem[] = [
   { name: "คำสั่งซื้อ", href: "/orders", description: "ดูและติดตามคำสั่งซื้อ" },
   { name: "สั่งสินค้าแทนลูกค้า", href: "/miniapp?portal=customer", description: "เลือกบัญชีลูกค้าที่ต้องการเพื่อสั่งสินค้าและดูราคา" },
   { name: "ลูกค้า", href: "/customers", description: "จัดการร้านค้า บัญชี CV และบัญชี LINE ลูกค้า" },
+  { name: "พนักงาน", href: "/staff", description: "จัดการพนักงาน อนุมัติบัญชี LINE และอุปกรณ์หน้าร้าน" },
   { name: "สินค้าและราคา", href: "/catalog", description: "สินค้า รูปภาพ และราคาพิเศษ" },
   { name: "จัดการสต็อก", href: "/stock-management", description: "ดาวน์โหลดรายงานปริมาณขายสินค้า 14 วัน" },
-  { name: "ตรวจสอบฝ่ายขาย", href: "/salesman/reviews", description: "ยืนยันหรือคืนข้อมูลลูกค้า และอนุมัติราคาพิเศษ GP ≤7%" },
   { name: "KPI", href: "/kpi", description: "ติดตามผลการดำเนินงาน" },
-  { name: "พนักงาน", href: "/staff", description: "จัดการพนักงาน อนุมัติบัญชี LINE และอุปกรณ์หน้าร้าน" },
+  { name: "ตรวจสอบฝ่ายขาย", href: "/salesman/reviews", description: "ยืนยันหรือคืนข้อมูลลูกค้า และอนุมัติราคาพิเศษ GP ≤7%" },
 ];
 
 const STAFF_NAVIGATION = MANAGER_NAVIGATION.slice(0, 2);
@@ -230,7 +230,7 @@ export default function OmsHomePage() {
             {isManager ? "Manager" : isSalesman ? "Salesman" : "Staff"}
           </span>
         </div>
-        <div className={shortcuts.length === 1 ? "grid grid-cols-1 gap-3" : "grid grid-cols-2 gap-3 sm:grid-cols-3"}>
+        <div className={isManager ? "grid grid-cols-2 gap-3" : shortcuts.length === 1 ? "grid grid-cols-1 gap-3" : "grid grid-cols-2 gap-3 sm:grid-cols-3"}>
           {shortcuts.map((item, index) => {
             const className = "oms-dashboard-tile group relative flex min-h-[130px] flex-col rounded-[20px] border border-[#D8E9E5] bg-white p-4 shadow-[0_4px_16px_rgba(18,96,89,0.05)] transition hover:border-[#90D6CF] sm:p-5";
             const tile = <>

@@ -240,7 +240,13 @@ export default function ShopsPage(){
                     {shop.cvAccount?.status==="deactivated"&&<option disabled value={shop.cvAccount.id}>
                       {shop.cvAccount.cv_number} (CV ระงับ)
                     </option>}
-                    {cvs.map(cv=><option key={cv.id} value={cv.id}>{cv.cv_number}</option>)}
+                    {cvs.map(cv=>{
+                      const usedByAnotherShop=shops.some(other=>other.id!==shop.id&&
+                        (other.cv_account_id===cv.id||other.customer_code===cv.cv_number));
+                      return <option key={cv.id} value={cv.id} disabled={usedByAnotherShop}>
+                        {cv.cv_number}{usedByAnotherShop?" (ใช้กับร้านอื่นแล้ว)":""}
+                      </option>;
+                    })}
                   </select>
                 </label>
                 <label className="text-xs font-black text-[#4D746A]">เพิ่มสิทธิ์ร้านให้บัญชี LINE ลูกค้า

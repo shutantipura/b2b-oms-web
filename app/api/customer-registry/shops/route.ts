@@ -61,8 +61,8 @@ export async function POST(request: NextRequest) {
         .select("id").eq("id",lineUserId).eq("is_active",true).eq("assigned_role","customer").maybeSingle();
       if (ownerError || !owner) return Response.json({error:"LINE customer is not active or approved"}, {status:400});
     }
-    // Always generate an independent internal shop code; no CV number is
-    // created or implied by creating a shop.
+    // A shop without a CV receives a temporary code. The database synchronizes
+    // it to the CV number whenever an approved CV is linked.
     const code = "SHOP-" + crypto.randomUUID().replaceAll("-","").slice(0,20).toUpperCase();
     const {data:shop,error}=await admin.from("customers").insert({
       customer_code:code,has_no_cv:true,customer_name:shopName,
@@ -137,6 +137,7 @@ export async function PATCH(request: NextRequest) {
       }
       const {error}=await admin.from("customers").update({cv_account_id:cvId})
         .eq("id",customerId).select("id").single();
+      if(error?.code==="23505") return Response.json({error:"เลข CV นี้ถูกใช้เป็นรหัสร้านของร้านอื่นแล้ว"}, {status:409});
       if(error) throw error;
     }
     if (Object.hasOwn(body,"lineUserId") && body.lineUserId !== null) {
